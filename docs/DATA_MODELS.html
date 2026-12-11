@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Models</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2328;background:#f6f8fa;margin:0;padding:2rem 1rem;line-height:1.5}
+main{max-width:1200px;margin:0 auto;background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:1.5rem 2rem}
+nav{max-width:1200px;margin:0 auto 1rem;font-size:.9rem}
+nav a{margin-right:1rem;color:#0969da;text-decoration:none}
+nav a.current{font-weight:600;color:#1f2328}
+h1{font-size:1.6rem;margin:0 0 .5rem}
+h2{font-size:1.25rem;margin:2rem 0 .5rem;padding-bottom:.3rem;border-bottom:1px solid #d0d7de}
+p,ul{margin:.5rem 0 1rem}
+a{color:#0969da}
+hr{border:0;border-top:1px solid #d0d7de;margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.5rem 0 1.5rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .7rem;border-bottom:1px solid #d0d7de}
+th{background:#f6f8fa;font-weight:600;position:sticky;top:0}
+tbody tr:hover{background:#f6f8fa}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85em;background:#eff1f3;padding:.1em .35em;border-radius:4px}
+</style>
+</head>
+<body>
+<nav><a href="ONBOARDING.html">Onboarding</a><a href="FEATURES.html">Features</a><a href="FEATURE_GROUPS.html">Feature Groups</a><a href="DATA_MODELS.html" class="current">Data Models</a></nav>
+<main>
+<h1>Data Models</h1>
+<p>Waterline models under <code>OneTeam360.*/api/models/</code>, generated 2026-12-07 from branch <code>staging</code> (<code>d4fe0087</code>).</p>
+<p><strong>118 different models</strong> in <strong>229 files</strong>. A model with the same name in several services is a separate file in each; their attributes may differ.</p>
+<h2>Models</h2>
+<table><thead><tr><th>Model</th><th>#</th><th>Services</th></tr></thead><tbody>
+<tr><td><code>Account</code></td><td>6</td><td>Authentication, Master, Notification, Payment, SuperAdmin, Training</td></tr>
+<tr><td><code>AccountBilling</code></td><td>1</td><td>Payment</td></tr>
+<tr><td><code>AccountConfiguration</code></td><td>6</td><td>Authentication, Master, Notification, Payment, SuperAdmin, Training</td></tr>
+<tr><td><code>AccountConfigurationDetail</code></td><td>6</td><td>Authentication, Master, Notification, Payment, SuperAdmin, Training</td></tr>
+<tr><td><code>AccountSubscription</code></td><td>4</td><td>Authentication, Payment, SuperAdmin, Training</td></tr>
+<tr><td><code>AccountSubscriptionHistory</code></td><td>1</td><td>Payment</td></tr>
+<tr><td><code>AccountSubscriptionProduct</code></td><td>1</td><td>Payment</td></tr>
+<tr><td><code>AccountUpdateSubscription</code></td><td>1</td><td>Payment</td></tr>
+<tr><td><code>AccountUpdateSubscriptionProduct</code></td><td>1</td><td>Payment</td></tr>
+<tr><td><code>AccountUserMapping</code></td><td>4</td><td>Authentication, Master, Payment, Training</td></tr>
+<tr><td><code>AdminSettings</code></td><td>2</td><td>Master, Payment</td></tr>
+<tr><td><code>Announcement</code></td><td>2</td><td>Cronjobs, Notification</td></tr>
+<tr><td><code>AnnouncementEmployee</code></td><td>1</td><td>Notification</td></tr>
+<tr><td><code>AnnouncementJobType</code></td><td>1</td><td>Notification</td></tr>
+<tr><td><code>AnnouncementLocation</code></td><td>1</td><td>Notification</td></tr>
+<tr><td><code>AppLog</code></td><td>1</td><td>Payment</td></tr>
+<tr><td><code>BulkImportLog</code></td><td>2</td><td>Master, Notification</td></tr>
+<tr><td><code>BulkImportTemp</code></td><td>2</td><td>Master, Notification</td></tr>
+<tr><td><code>CertificateJobType</code></td><td>1</td><td>Master</td></tr>
+<tr><td><code>CertificateStatusEnum</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>CertificateType</code></td><td>2</td><td>Master, Training</td></tr>
+<tr><td><code>City</code></td><td>4</td><td>Authentication, Master, Payment, Training</td></tr>
+<tr><td><code>Competition</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>CompetitionEmployee</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>CompetitionJobType</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>CompetitionLocation</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>Country</code></td><td>5</td><td>Authentication, Master, Notification, Payment, Training</td></tr>
+<tr><td><code>CronJob</code></td><td>5</td><td>Cronjobs, Master, Notification, Payment, Training</td></tr>
+<tr><td><code>CronJobLog</code></td><td>5</td><td>Cronjobs, Master, Notification, Payment, Training</td></tr>
+<tr><td><code>DynamicQuestion</code></td><td>3</td><td>Authentication, Master, Training</td></tr>
+<tr><td><code>DynamicQuestionAnswer</code></td><td>1</td><td>Master</td></tr>
+<tr><td><code>DynamicQuestionOption</code></td><td>1</td><td>Master</td></tr>
+<tr><td><code>EmpCertificateHistory</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>EmpCertification</code></td><td>2</td><td>Master, Training</td></tr>
+<tr><td><code>EmpDynamicQuestionAnswer</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>EmpFilter</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>EmpJobType</code></td><td>3</td><td>Authentication, Master, Training</td></tr>
+<tr><td><code>EmpLocation</code></td><td>3</td><td>Authentication, Master, Training</td></tr>
+<tr><td><code>EmployeeCheckIn</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>EmployeeInteraction</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>EmployeeInteractionDetail</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>EmployeeJobType</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>EmployeeNote</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>EmployeeNotificationPreference</code></td><td>1</td><td>Notification</td></tr>
+<tr><td><code>EmployeePointsAudit</code></td><td>2</td><td>Notification, Training</td></tr>
+<tr><td><code>EmployeeProfile</code></td><td>5</td><td>Authentication, Master, Notification, Payment, Training</td></tr>
+<tr><td><code>FacilityArea</code></td><td>1</td><td>Master</td></tr>
+<tr><td><code>FeedbackAnswer</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>FeedbackQuestion</code></td><td>1</td><td>Master</td></tr>
+<tr><td><code>FeedbackQuestionLocation</code></td><td>1</td><td>Master</td></tr>
+<tr><td><code>FeedbackRatingScale</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>Grade</code></td><td>2</td><td>Master, Training</td></tr>
+<tr><td><code>GroupActivity</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>GroupActivityEmployee</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>GroupActivityJobType</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>GroupActivityLocation</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>GroupActivityTraining</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>ImpactMultiplier</code></td><td>1</td><td>Master</td></tr>
+<tr><td><code>InteractionFactor</code></td><td>2</td><td>Master, Training</td></tr>
+<tr><td><code>InteractionFactorJobType</code></td><td>1</td><td>Master</td></tr>
+<tr><td><code>JobType</code></td><td>4</td><td>Authentication, Master, Notification, Training</td></tr>
+<tr><td><code>Level</code></td><td>4</td><td>Authentication, Master, Notification, Training</td></tr>
+<tr><td><code>Locations</code></td><td>4</td><td>Authentication, Master, Notification, Training</td></tr>
+<tr><td><code>NoteType</code></td><td>2</td><td>Master, Training</td></tr>
+<tr><td><code>NotificationQueue</code></td><td>2</td><td>Cronjobs, Notification</td></tr>
+<tr><td><code>NotificationQueueLog</code></td><td>2</td><td>Cronjobs, Notification</td></tr>
+<tr><td><code>NotificationQueueMaster</code></td><td>1</td><td>SuperAdmin</td></tr>
+<tr><td><code>NotificationQueueRecipient</code></td><td>2</td><td>Cronjobs, Notification</td></tr>
+<tr><td><code>NotificationQueueRecipientMaster</code></td><td>1</td><td>SuperAdmin</td></tr>
+<tr><td><code>NotificationTemplate</code></td><td>3</td><td>Cronjobs, Master, Notification</td></tr>
+<tr><td><code>NotificationTemplateMaster</code></td><td>2</td><td>Notification, SuperAdmin</td></tr>
+<tr><td><code>Permission</code></td><td>5</td><td>Authentication, Master, Notification, Payment, Training</td></tr>
+<tr><td><code>PermissionModule</code></td><td>5</td><td>Authentication, Master, Notification, Payment, Training</td></tr>
+<tr><td><code>Question</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>QuestionOption</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>QuestionType</code></td><td>2</td><td>Master, Training</td></tr>
+<tr><td><code>Relation</code></td><td>1</td><td>Master</td></tr>
+<tr><td><code>Report</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>ReportJobType</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>ReportLocation</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>ReportQuestion</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>ReportQuestionGroup</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>ReportQuestionOption</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>ReportSubmission</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>ReportSubmissionDetail</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>ReportSubmissionDetailOption</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>ReportSubmissionEntityDetail</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>Resource</code></td><td>1</td><td>Master</td></tr>
+<tr><td><code>Role</code></td><td>5</td><td>Authentication, Master, Notification, Payment, Training</td></tr>
+<tr><td><code>RolePermission</code></td><td>5</td><td>Authentication, Master, Notification, Payment, Training</td></tr>
+<tr><td><code>Scenario</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>ScenarioJobType</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>ScenarioTraining</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>ScenarioTrainingCategory</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>SkillQuizQuestion</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>SkillQuizQuestionOption</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>SkillQuizSubmission</code></td><td>1</td><td>Training</td></tr>
+<tr><td><code>State</code></td><td>4</td><td>Authentication, Master, Payment, Training</td></tr>
+<tr><td><code>StripeWebhookEvent</code></td><td>1</td><td>Payment</td></tr>
+<tr><td><code>Subscription</code></td><td>1</td><td>Payment</td></tr>
+<tr><td><code>SubscriptionPlan</code></td><td>1</td><td>Authentication</td></tr>
+<tr><td><code>SubscriptionPlanTier</code></td><td>1</td><td>Authentication</td></tr>
+<tr><td><code>SubscriptionProduct</code></td><td>1</td><td>Payment</td></tr>
+<tr><td><code>SystemLog</code></td><td>6</td><td>Authentication, Master, Notification, Payment, SuperAdmin, Training</td></tr>
+<tr><td><code>TalkjsUser</code></td><td>1</td><td>Authentication</td></tr>
+<tr><td><code>Task</code></td><td>2</td><td>Notification, Training</td></tr>
+<tr><td><code>TaskAssignee</code></td><td>2</td><td>Notification, Training</td></tr>
+<tr><td><code>TaskImage</code></td><td>2</td><td>Notification, Training</td></tr>
+<tr><td><code>TaskType</code></td><td>3</td><td>Master, Notification, Training</td></tr>
+<tr><td><code>TimeZone</code></td><td>1</td><td>Payment</td></tr>
+<tr><td><code>Training</code></td><td>2</td><td>Master, Training</td></tr>
+<tr><td><code>TrainingCategory</code></td><td>2</td><td>Master, Training</td></tr>
+<tr><td><code>TrainingEmployee</code></td><td>2</td><td>Master, Training</td></tr>
+<tr><td><code>TrainingJobType</code></td><td>1</td><td>Master</td></tr>
+<tr><td><code>TrainingResource</code></td><td>1</td><td>Master</td></tr>
+<tr><td><code>UserLoginLog</code></td><td>2</td><td>Authentication, Notification</td></tr>
+<tr><td><code>Users</code></td><td>6</td><td>Authentication, Master, Notification, Payment, SuperAdmin, Training</td></tr>
+<tr><td><code>WeightedTier</code></td><td>2</td><td>Master, Training</td></tr>
+</tbody></table>
+<h2>Model files per service</h2>
+<table><thead><tr><th>Service</th><th>Files</th></tr></thead><tbody>
+<tr><td>Training</td><td>77</td></tr>
+<tr><td>Master</td><td>49</td></tr>
+<tr><td>Notification</td><td>34</td></tr>
+<tr><td>Payment</td><td>28</td></tr>
+<tr><td>Authentication</td><td>25</td></tr>
+<tr><td>SuperAdmin</td><td>9</td></tr>
+<tr><td>Cronjobs</td><td>7</td></tr>
+</tbody></table>
+</main>
+</body>
+</html>

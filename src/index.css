@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+/*
+ * OneTeam360 "Fresh Saffron" (orange) palette.
+ * Source: OneTeam360-FE/src/assets/styles/abstract/_variables.scss
+ */
+@theme {
+  --color-primary: #ff9b44;
+  --color-primary-variant: #d26934;
+  --color-primary-link: #fd7906;
+  --color-primary-light: #ffdbbc;
+  --color-primary-disabled: #f9c08d;
+  --color-primary-soft: #f8934233;
+  --color-primary-strong: #f8934299;
+
+  --color-secondary: #34444c;
+  --color-secondary-variant: #160e32;
+  --color-secondary-link: #4a8fdd;
+
+  --color-gs-dark: #303030;
+  --color-gs-medium: #4e606a;
+  --color-gs-inactive: #8d8d8d;
+  --color-gs-component: #959595;
+  --color-gs-light: #b7c0cd;
+  --color-gs-lightest: #e5e5e5;
+  --color-gs-bg: #f7f7f8;
+
+  --color-error: #e60202;
+  --color-error-dark: #a65151;
+  --color-error-light: #f3aaaa;
+  --color-info: #3f90ca;
+  --color-info-dark: #1c4865;
+  --color-info-light: #bde4f9;
+  --color-success: #59914f;
+  --color-success-dark: #2c4927;
+  --color-success-light: #cee5cb;
+  --color-warning: #ff9b44;
+  --color-warning-dark: #695117;
+  --color-warning-light: #fcecba;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-gs-bg text-gs-dark antialiased;
+}
+
+.rich-text ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.rich-text ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}

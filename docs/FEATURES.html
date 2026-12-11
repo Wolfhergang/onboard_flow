@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneTeam360 Features</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2328;background:#f6f8fa;margin:0;padding:2rem 1rem;line-height:1.5}
+main{max-width:1200px;margin:0 auto;background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:1.5rem 2rem}
+nav{max-width:1200px;margin:0 auto 1rem;font-size:.9rem}
+nav a{margin-right:1rem;color:#0969da;text-decoration:none}
+nav a.current{font-weight:600;color:#1f2328}
+h1{font-size:1.6rem;margin:0 0 .5rem}
+h2{font-size:1.25rem;margin:2rem 0 .5rem;padding-bottom:.3rem;border-bottom:1px solid #d0d7de}
+p,ul{margin:.5rem 0 1rem}
+a{color:#0969da}
+hr{border:0;border-top:1px solid #d0d7de;margin:2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.5rem 0 1.5rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .7rem;border-bottom:1px solid #d0d7de}
+th{background:#f6f8fa;font-weight:600;position:sticky;top:0}
+tbody tr:hover{background:#f6f8fa}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85em;background:#eff1f3;padding:.1em .35em;border-radius:4px}
+</style>
+</head>
+<body>
+<nav><a href="ONBOARDING.html">Onboarding</a><a href="FEATURES.html" class="current">Features</a><a href="FEATURE_GROUPS.html">Feature Groups</a><a href="DATA_MODELS.html">Data Models</a></nav>
+<main>
+<h1>OneTeam360 Features</h1>
+<p>A feature inventory built from the code on <code>staging</code> (<code>d4fe0087</code>, 2026-12-07). It draws on three sources:</p>
+<ul>
+<li><strong>Routes</strong> in each service's <code>config/routes.js</code> (525 route entries across the 7 services).</li>
+<li><strong>Controllers</strong> in <code>api/controllers/</code>.</li>
+<li><strong>Tenant permission seed</strong>: <code>OneTeam360.Payment/tenant-schema/seed/permission_module.sql</code> and <code>permission.sql</code> (18 modules, 107 permissions). These are the permission groups that tenant admins see when they set up roles.</li>
+</ul>
+<p>Route prefixes below are the paths as each service sees them. Nginx adds <code>/api/v1/&lt;service&gt;/</code> in front, or <code>/api/v1/</code> for Training. <strong>Permission module</strong> is the tenant permission group that controls the feature. A dash (—) means no tenant permission module controls it.</p>
+<h2>Tenant-facing features</h2>
+<table><thead><tr><th>#</th><th>Feature</th><th>What it does</th><th>Service</th><th>Main route prefixes</th><th>Permission module</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Authentication &amp; account access</strong></td><td>Login, token refresh/verify, forgot/reset/create/change password, profile detail, switching between admin, employee and primary-user sign-in</td><td>Authentication</td><td><code>/login</code>, <code>/refreshToken</code>, <code>/verifyToken</code>, <code>/forgot-password</code>, <code>/reset-password</code>, <code>/sign-in-to-*</code></td><td>—</td></tr>
+<tr><td>2</td><td><strong>Team directory (employees)</strong></td><td>List, add and edit team members. Covers bulk import, activate/inactivate, reinvite, saved filters, editing hire date, email and team member ID, and profile-detail answers</td><td>Training, Master</td><td><code>/employee/</code>, <code>/employee/add</code>, <code>/employee/import</code>, <code>/employee/activate</code>, <code>/employee/deactivate</code>, <code>/employee/filter</code>; Master <code>/bulk-import</code>, <code>/employeelist</code></td><td>Directory, Profile</td></tr>
+<tr><td>3</td><td><strong>Employee profile</strong></td><td>Per-employee view of tasks, notes, certificates, assessments, points and interactions</td><td>Training</td><td><code>/employee/note</code>, <code>/employee/points</code>, <code>/employee/employee-interaction</code></td><td>Profile</td></tr>
+<tr><td>4</td><td><strong>Profile details (dynamic questions)</strong></td><td>Custom profile fields the tenant defines, with options and answers</td><td>Master, Training</td><td><code>/dynamicquestion</code>, <code>/dynamic-question</code></td><td>Master Management (<code>Dynamic_Questions_Management</code>)</td></tr>
+<tr><td>5</td><td><strong>Skill assessments (training)</strong></td><td>Skills and skill categories. Assessing a team member, retests, sequencing, video and photo references</td><td>Master, Training</td><td>Master <code>/training</code>, <code>/trainingcategory</code>, <code>/master-training</code>, <code>/video-reference</code>, <code>/photo-reference</code>; Training <code>/training/training-employee</code>, <code>/training/sequence</code></td><td>Skill Assessment, Profile</td></tr>
+<tr><td>6</td><td><strong>Multi-skill assessments (group activities &amp; scenarios)</strong></td><td>Assess several people on several skills at once, with reusable saved scenarios</td><td>Training</td><td><code>/training/group-activity</code>, <code>/training/addgroupactivity</code>, <code>/training/addscenario</code>, <code>/training/get-scenarios</code></td><td>Skill Assessment</td></tr>
+<tr><td>7</td><td><strong>Skill quizzes</strong></td><td>Quiz questions, options and submissions attached to skills</td><td>Training</td><td><code>/training/skillquiz</code></td><td>Skill Assessment</td></tr>
+<tr><td>8</td><td><strong>Skill reviews</strong></td><td>Assign a skill review to a team member as a task</td><td>Training</td><td><code>/task/</code> (assign)</td><td>Tasks (<code>Assign_Skill_Review</code>)</td></tr>
+<tr><td>9</td><td><strong>Configurable rating scale (grades)</strong></td><td>Per-tenant rating scale with N levels: grade list, resize, weighted tiers, impact multipliers</td><td>Master</td><td><code>/grade</code>, <code>/gradelist</code>, <code>/weighted-tier</code>, <code>/impact-multiplier</code>, <code>/feedback-scale</code></td><td>Master Management (<code>Rating_Scale_Management</code>)</td></tr>
+<tr><td>10</td><td><strong>Certificates</strong></td><td>Certificate types, add/assign/review/edit/delete certificates on employees, certificate history, expiry handling</td><td>Master, Training</td><td>Master <code>/certificatetype</code>; Training <code>/employee/certificate</code></td><td>Profile, Master Management</td></tr>
+<tr><td>11</td><td><strong>Certificate report</strong></td><td>Certificate report list and export, plus a monthly digest email</td><td>Training</td><td><code>/employee/certificate-report-list</code></td><td>Certificate Report</td></tr>
+<tr><td>12</td><td><strong>Tasks</strong></td><td>Create, edit, complete and delete tasks. Covers assignees, images, private tasks, scheduled tasks and CSV/Excel export</td><td>Training</td><td><code>/task/</code></td><td>Tasks, Profile</td></tr>
+<tr><td>13</td><td><strong>Notes</strong></td><td>Note types, plus public and private notes on employees</td><td>Master, Training</td><td>Master <code>/notetype</code>; Training <code>/employee/note</code></td><td>Profile, Master Management</td></tr>
+<tr><td>14</td><td><strong>Interactions &amp; points</strong></td><td>Rate interactions using interaction factors and track pending interactions. Points calculation, adjustments, audit and history</td><td>Master, Training</td><td>Master <code>/interaction-factor</code>; Training <code>/employee/employee-interaction</code>, <code>/employee/pending-interactions</code>, <code>/employee/points</code></td><td>Profile, Point History, Master Management</td></tr>
+<tr><td>15</td><td><strong>Levels</strong></td><td>Levels employees progress through, driven by points</td><td>Master</td><td><code>/levels</code>, <code>/level</code></td><td>Master Management</td></tr>
+<tr><td>16</td><td><strong>Competitions</strong></td><td>Create competitions by location and job type. Covers the dashboard and cards, history, and completion through a cron</td><td>Training</td><td><code>/competition/</code></td><td>Competitions</td></tr>
+<tr><td>17</td><td><strong>Dashboards</strong></td><td>Employee dashboard, manager dashboard, statistics</td><td>Training</td><td><code>/employee/employee-dashboard</code>, <code>/employee/manager-dashboard</code>, <code>/employee/view-statistics</code></td><td>Competitions (<code>View_Competition_Dashboard</code>)</td></tr>
+<tr><td>18</td><td><strong>Daily reports</strong></td><td>Build report templates with question groups, questions and options, and clone or inactivate them. Covers assigning templates to locations and job types, submitting reports, report history and the digest email</td><td>Training</td><td><code>/dailyreport/report</code>, <code>/dailyreport/question</code></td><td>Daily Report Configuration, Daily Report</td></tr>
+<tr><td>19</td><td><strong>Skill assessment report</strong></td><td>Assessment report list and Excel export</td><td>Training</td><td><code>/training/trainingreport</code>, <code>/training/training-report-list</code></td><td>Skill Assessment Report</td></tr>
+<tr><td>20</td><td><strong>360 feedback</strong></td><td>Feedback questions per location, employee feedback, availability, anonymous and named reports for managers and locations, statistics, weekly digest</td><td>Master, Training</td><td>Master <code>/feedback-question</code>; Training <code>/employee/feedback*</code>, <code>/employee/manager-feedback-report</code>, <code>/employee/location-feedback-report</code></td><td>360 Feedback Report, Master Management (<code>360_Feedback_Management</code>)</td></tr>
+<tr><td>21</td><td><strong>Report cards</strong></td><td>Per-employee report cards with drill-down detail</td><td>Training</td><td><code>/report-cards/</code></td><td>Report Cards</td></tr>
+<tr><td>22</td><td><strong>Check-in / check-out</strong></td><td>Employee check-in and check-out, check-in requests and review, automatic checkout cron</td><td>Training</td><td><code>/employee/checkin</code>, <code>/employee/checkout</code>, <code>/employee/employee-checkin</code></td><td>Directory (<code>Review_Check_in</code>)</td></tr>
+<tr><td>23</td><td><strong>Incident reports</strong></td><td>Incidents with areas, locations, attachments, statements, internal notes, a shared view, device state, export, and alerts with alert settings. Includes the draft-reminder and alert crons</td><td>Master, Notification, Cronjobs</td><td><code>/incident/</code> (46 routes); Notification <code>/incident-push</code>; Cronjobs <code>incidentAlertCron</code>, <code>incidentDraftReminderCron</code></td><td>Incident Reports</td></tr>
+<tr><td>24</td><td><strong>Announcements</strong></td><td>Create and configure announcements targeted by location, job type and employee. Includes scheduled sending</td><td>Notification, Cronjobs</td><td><code>/announcement</code>, <code>/announcementList</code></td><td>Configurations (announcement permissions)</td></tr>
+<tr><td>25</td><td><strong>Notifications</strong></td><td>In-app notification list, read state and count. Push (Firebase), email (SendGrid) and SMS (Twilio) through a notification queue, plus per-employee preferences</td><td>Notification, Cronjobs</td><td><code>/notification</code>, <code>/read</code>, <code>/get-count</code>, <code>/send</code> (service-to-service)</td><td>—</td></tr>
+<tr><td>26</td><td><strong>Automations</strong></td><td>Rule-based notification triggers with a run log</td><td>Notification, Cronjobs</td><td><code>/automate/</code></td><td>Company Account (<code>Manage_Automations</code>)</td></tr>
+<tr><td>27</td><td><strong>Chat</strong></td><td>TalkJS conversations: create, edit and delete them, add users, list tenant users</td><td>Training, Authentication</td><td><code>/chat/</code></td><td>—</td></tr>
+<tr><td>28</td><td><strong>Roles &amp; permissions</strong></td><td>Role CRUD, role-permission mapping, module-permission tree</td><td>Master</td><td><code>/roles</code>, <code>/role</code>, <code>/module-permission</code></td><td>Role Management</td></tr>
+<tr><td>29</td><td><strong>System management (master data)</strong></td><td>Job types, locations, facility areas, task types, relations, departments, plus country, state and city lookups</td><td>Master</td><td><code>/jobtype</code>, <code>/locations</code>, <code>/facility-area</code>, <code>/tasktype</code>, <code>/relation</code>, <code>/departments</code>, <code>/country</code>, <code>/state</code>, <code>/city</code></td><td>Master Management</td></tr>
+<tr><td>30</td><td><strong>Scheduling integrations (When I Work)</strong></td><td>Connect a When I Work tenant and test the connection. Map users, locations, job types and roles. Transfer users in and out, sync calendars and shifts, and clock in, clock out or take a break through webhooks</td><td>Master</td><td><code>/tenant/integrations</code> (22 routes), <code>/integrations</code></td><td>Company Account (<code>Manage_Integrations</code>)</td></tr>
+<tr><td>31</td><td><strong>Company account &amp; configuration</strong></td><td>Company account settings, tenant configuration flags, view-all-locations and view-all-job-types scopes, impersonating team members, exposing the API key</td><td>Master, Payment</td><td>Payment <code>/account-detail</code>, <code>/update-account</code></td><td>Company Account, Configurations</td></tr>
+<tr><td>32</td><td><strong>Resources</strong></td><td>Tenant resource library. <strong>Permission only:</strong> <code>Manage_Resources</code> is seeded, but no route or controller references it. Master has a <code>Resource</code> model and <code>PUT /training/update-sequence</code> orders skill resources</td><td>Master</td><td>—</td><td>Company Account (<code>Manage_Resources</code>)</td></tr>
+<tr><td>33</td><td><strong>Subscriptions &amp; billing (Stripe)</strong></td><td>Subscription plans and products, customers, payment methods, quotes, coupons, discounts, payment links, declined-payment handling, Stripe webhooks, the public signup flow, and creating the tenant database on signup</td><td>Payment</td><td><code>/subscription</code>, <code>/subscriptionmaster</code>, <code>/customer</code>, <code>/paymentmethod</code>, <code>/quotes</code>, <code>/coupon</code>, <code>/public</code></td><td>Company Account</td></tr>
+<tr><td>34</td><td><strong>Public API exposure (Azure APIM)</strong></td><td>Create APIM products, add APIs and policies to them, list and regenerate secret keys</td><td>Payment</td><td><code>/azure-*</code></td><td>Configurations (<code>Expose_API</code>)</td></tr>
+<tr><td>35</td><td><strong>Bug &amp; mobile crash reports</strong></td><td>Bug and crash reports sent by the frontend and mobile apps before login (public routes)</td><td>Master</td><td><code>/bugreport</code>, <code>/mobilereport</code></td><td>— (public)</td></tr>
+</tbody></table>
+<h2>Super-admin (platform operator) features</h2>
+<table><thead><tr><th>#</th><th>Feature</th><th>What it does</th><th>Service</th><th>Main route prefixes</th></tr></thead><tbody>
+<tr><td>36</td><td><strong>Super-admin auth &amp; users</strong></td><td>Super-admin login, password flows, admin user CRUD, reinvite</td><td>SuperAdmin</td><td><code>/login</code>, <code>/user</code>, <code>/user-list</code>, <code>/reinvite</code></td></tr>
+<tr><td>37</td><td><strong>Customer management</strong></td><td>Customer (tenant) list, active employee counts, export</td><td>SuperAdmin</td><td><code>/customer-list</code>, <code>/customer-active-employee</code>, <code>/export-customer</code></td></tr>
+<tr><td>38</td><td><strong>Platform dashboard</strong></td><td>Cross-tenant dashboard</td><td>SuperAdmin</td><td><code>/dashboard</code></td></tr>
+<tr><td>39</td><td><strong>Feature flags</strong></td><td>Per-account feature flags</td><td>SuperAdmin</td><td><code>/feature-flag</code></td></tr>
+<tr><td>40</td><td><strong>Impersonation</strong></td><td>Log in as a tenant user</td><td>SuperAdmin</td><td><code>/impersonate</code></td></tr>
+<tr><td>41</td><td><strong>Platform notifications</strong></td><td>Master notification templates and queue</td><td>SuperAdmin</td><td><code>/notification</code></td></tr>
+</tbody></table>
+<h2>Background jobs (crons)</h2>
+<p>These are registered in each service's <code>config/cronjobs.js</code> and support the features above.</p>
+<table><thead><tr><th>Cron method</th><th>Supports feature</th></tr></thead><tbody>
+<tr><td><code>cronFunction</code></td><td>Status updates (Cronjobs)</td></tr>
+<tr><td><code>notificationCron</code></td><td>Notifications (#25). Registered in 2 services</td></tr>
+<tr><td><code>automationCron</code></td><td>Automations (#26)</td></tr>
+<tr><td><code>incidentAlertCron</code>, <code>incidentDraftReminderCron</code></td><td>Incident reports (#23)</td></tr>
+<tr><td><code>certificateCronFunction</code></td><td>Certificates (#10)</td></tr>
+<tr><td><code>competitionCompletionCron</code></td><td>Competitions (#16)</td></tr>
+<tr><td><code>cronCheckInFunction</code>, <code>checkoutCronFunction</code></td><td>Check-in / check-out (#22)</td></tr>
+<tr><td><code>cronFunctionDailyReport</code></td><td>Daily reports (#18)</td></tr>
+<tr><td><code>cronFunctionTask</code>, <code>cronTaskScheduledFunction</code></td><td>Tasks (#12)</td></tr>
+<tr><td><code>cronFunctionEmployee</code></td><td>Team directory (#2)</td></tr>
+<tr><td><code>feedBackCronFunction</code></td><td>360 feedback (#20)</td></tr>
+<tr><td><code>bulkImportCron</code></td><td>Bulk employee import (#2)</td></tr>
+<tr><td><code>paymentFailedCronFunction</code></td><td>Subscriptions &amp; billing (#33)</td></tr>
+</tbody></table>
+<h2>Infrastructure / internal (not user features)</h2>
+<ul>
+<li><strong>Health checks</strong>: <code>/health-check</code> on every service.</li>
+<li><strong>Cache refill</strong>: Master <code>/refill-cache</code>, <code>/refill-master-cache</code>, <code>/refill-tenant-cache</code> (Redis).</li>
+<li><strong>Service-to-service endpoints</strong>: Notification <code>/send</code> and <code>/automate/trigger-cron</code>, plus Training <code>/employee/checkin|checkout|add-import</code>, gated by <code>hasServiceKey</code>. Also Master internal routes gated by <code>internalServiceKey</code>.</li>
+<li><strong>Payment event publishing</strong>: <code>paymentevents/publish-event</code>.</li>
+</ul>
+<h2>Tenant permission modules</h2>
+<table><thead><tr><th>Module</th><th>Code</th><th>Permissions</th></tr></thead><tbody>
+<tr><td>Directory</td><td><code>Employee_List</code></td><td>10</td></tr>
+<tr><td>Profile</td><td><code>Employee_Profile</code></td><td>23</td></tr>
+<tr><td>Skill Assessment</td><td><code>Training_&amp;_Development</code></td><td>4</td></tr>
+<tr><td>Tasks</td><td><code>Tasks</code></td><td>10</td></tr>
+<tr><td>Competitions</td><td><code>Competitions</code></td><td>5</td></tr>
+<tr><td>Role Management</td><td><code>Role_Management</code></td><td>4</td></tr>
+<tr><td>Master Management</td><td><code>Master_Management</code></td><td>13</td></tr>
+<tr><td>Daily Report Configuration</td><td><code>Daily_Report_Configuration</code></td><td>5</td></tr>
+<tr><td>Daily Report</td><td><code>Daily_Report</code></td><td>4</td></tr>
+<tr><td>Skill Assessment Report</td><td><code>Training_Report</code></td><td>2</td></tr>
+<tr><td>Point History</td><td><code>Point_History</code></td><td>1</td></tr>
+<tr><td>Company Account</td><td><code>Company_Account</code></td><td>4</td></tr>
+<tr><td>Configurations</td><td><code>Configurations</code></td><td>9</td></tr>
+<tr><td>Certificate Report</td><td><code>Certificate_Report</code></td><td>3</td></tr>
+<tr><td>360 Feedback Report</td><td><code>360_Feedback_Report</code></td><td>4</td></tr>
+<tr><td>Report Cards</td><td><code>Report_Cards</code></td><td>1</td></tr>
+<tr><td>Incident Reports</td><td><code>Incident_Reports</code></td><td>5</td></tr>
+</tbody></table>
+<p>The seed has no module 16. The numbering skips from 15 to 17.</p>
+</main>
+</body>
+</html>
