@@ -1,14 +1,11 @@
-import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { canEditStep, canViewStep, deriveSteps } from '@/domain/logic/derive';
+import { deriveSteps } from '@/domain/logic/derive';
 import { isSeedId } from '@/domain/state';
-import type { EntityKey, StepId } from '@/domain/types';
+import type { EntityKey } from '@/domain/types';
 import { useOnboarding } from './onboarding';
 
 export const useCurrentUser = () =>
   useOnboarding((s) => s.users.find((u) => u.id === s.currentUserId) ?? s.users[0]);
-
-export const useIsAdmin = () => useCurrentUser().isAdmin;
 
 export const useDerivedSteps = () => {
   const ids = useOnboarding(useShallow((s) => s.selectedFeatureIds));
@@ -19,12 +16,6 @@ export const useUserById = () => {
   const users = useOnboarding((s) => s.users);
   return (id: string) => users.find((u) => u.id === id);
 };
-
-export function useStepAccess(stepId: StepId) {
-  const s = useOnboarding();
-  const user = useCurrentUser();
-  return { canView: canViewStep(s, user, stepId), canEdit: canEditStep(s, user, stepId) };
-}
 
 export function useRecords<K extends EntityKey>(entity: K) {
   return useOnboarding((s) => s.records[entity]);
@@ -47,13 +38,3 @@ export function usePeopleOptions() {
 }
 
 export const canEditRecord = (stepEditable: boolean, recordId: string) => stepEditable && !isSeedId(recordId);
-
-/** Re-render every `ms` (for lock countdowns). */
-export function useNow(ms = 15000) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), ms);
-    return () => clearInterval(t);
-  }, [ms]);
-  return now;
-}

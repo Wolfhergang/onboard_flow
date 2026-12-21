@@ -11,8 +11,6 @@ export interface EntityFormProps<T> {
   readOnly: boolean;
   onSubmit: (data: T) => void;
   onCancel: () => void;
-  /** Called on any input; used to keep the edit lock alive. */
-  onActivity?: () => void;
   submitLabel?: string;
 }
 
@@ -26,7 +24,6 @@ export function EntityForm<T extends FieldValues>({
   readOnly,
   onSubmit,
   onCancel,
-  onActivity,
   submitLabel = 'Save',
   children,
   extraActions,
@@ -47,8 +44,6 @@ export function EntityForm<T extends FieldValues>({
       <FormProvider {...form}>
         <form
           noValidate
-          onChange={onActivity}
-          onClick={onActivity}
           onSubmit={(e) => {
             // Forms can nest through portals (sub-editors in modals); keep submit local.
             e.stopPropagation();
@@ -65,11 +60,7 @@ export function EntityForm<T extends FieldValues>({
               {extraActions}
               <Button
                 variant="outline"
-                onClick={(e) => {
-                  // Don't let Cancel count as form activity (it would re-take the edit lock).
-                  e.stopPropagation();
-                  onCancel();
-                }}
+                onClick={onCancel}
               >
                 {readOnly ? 'Close' : 'Cancel'}
               </Button>

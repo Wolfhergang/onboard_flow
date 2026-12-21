@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
-import { Avatar, Button, ConfirmDialog, Select } from '@/components/ui';
+import { Avatar, Button, ConfirmDialog } from '@/components/ui';
 import { userName } from '@/domain/state';
 import { useCurrentUser } from '@/store/hooks';
 import { useOnboarding } from '@/store/onboarding';
@@ -11,25 +11,18 @@ import { toast } from '@/store/toast';
 export function TopNav() {
   const { t } = useTranslation();
   const me = useCurrentUser();
-  const users = useOnboarding((s) => s.users);
-  const setCurrentUser = useOnboarding((s) => s.setCurrentUser);
   const resetDemo = useOnboarding((s) => s.resetDemo);
   const logout = useOnboarding((s) => s.logout);
   // Until the admin confirms the feature selection, the features form is the only page.
   const confirmed = useOnboarding((s) => Boolean(s.featuresConfirmedAt));
-  const gated = me.isAdmin && !confirmed;
+  const gated = !confirmed;
   const [confirmReset, setConfirmReset] = useState(false);
 
   const links = gated
     ? []
     : [
         { to: '/', label: t('Overview'), end: true },
-        ...(me.isAdmin
-          ? [
-              { to: '/features', label: t('Features') },
-              { to: '/team', label: t('Team & assignments') },
-            ]
-          : []),
+        { to: '/features', label: t('Features') },
       ];
 
   return (
@@ -62,25 +55,9 @@ export function TopNav() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-md border border-dashed border-primary-disabled bg-primary-soft/40 py-1 pr-1 pl-2">
-            <span className="hidden text-xs font-semibold tracking-wide text-primary-variant uppercase md:inline">
-              {t('Dev: act as')}
-            </span>
+          <div className="flex items-center gap-2">
             <Avatar name={userName(me)} size="sm" />
-            <Select
-              aria-label={t('Switch user')}
-              className="h-8 w-44 py-0 text-xs"
-              value={me.id}
-              onChange={(e) => {
-                setCurrentUser(e.target.value);
-                const u = users.find((x) => x.id === e.target.value);
-                toast.info(t('Now acting as {{name}}', { name: userName(u) }));
-              }}
-              options={users.map((u) => ({
-                value: u.id,
-                label: `${userName(u)}${u.isAdmin ? ' (admin)' : ''}`,
-              }))}
-            />
+            <span className="hidden text-sm font-medium text-secondary md:inline">{userName(me)}</span>
           </div>
           <Button variant="ghost" size="sm" icon="refresh" onClick={() => setConfirmReset(true)}>
             <span className="hidden lg:inline">{t('Reset demo')}</span>

@@ -6,7 +6,7 @@ import {
   SEED_ROLES,
 } from './seed/generated';
 import { DEFAULT_ACCOUNT_CONFIG, SEED_TASK_TYPES } from './seed/static';
-import type { Lock, RecordsState, Rec, StepId, StepState, User } from './types';
+import type { RecordsState, Rec, StepId, StepState, User } from './types';
 
 export interface OnboardingData {
   users: User[];
@@ -19,30 +19,14 @@ export interface OnboardingData {
   config: Record<string, string>;
   /** Config is a single record; it is "saved" once the first time someone saves step 1. */
   configUpdatedBy?: string;
-  locks: Record<string, Lock>;
 }
 
 export const SEED_TIMESTAMP = '2026-12-07T00:00:00.000Z';
 export const ADMIN_USER_ID = 'user-admin';
-/** Mock auxiliary collaborator, assigned only to the steps in AUX_USER_STEPS. */
-export const AUX_USER_ID = 'user-aux';
-/** Fixed random-looking platform ids for the seeded mock users (keeps logs stable across resets). */
+/** Fixed random-looking platform id for the seeded mock admin (keeps logs stable across resets). */
 export const ADMIN_PLATFORM_ID = 48213;
-export const AUX_PLATFORM_ID = 73950;
-/** Random 5-digit platform id for users added during onboarding. */
+/** Random 5-digit platform id for users migrated from older persisted state without one. */
 export const randomPlatformId = () => 10000 + Math.floor(Math.random() * 90000);
-export const AUX_USER_STEPS: StepId[] = ['locations', 'jobTypes'];
-
-export const auxUser = (): User => ({
-  id: AUX_USER_ID,
-  platformId: AUX_PLATFORM_ID,
-  firstName: 'Sam',
-  lastName: 'Patel',
-  email: 'aux@example.com',
-  roleId: seedId('role', 2),
-  isAdmin: false,
-  createdAt: SEED_TIMESTAMP,
-});
 
 /** Seed ids keep the platform's numeric id so payloads can reference them. */
 export const seedId = (entity: string, id: number) => `seed-${entity}-${id}`;
@@ -75,17 +59,11 @@ export function createInitialData(): OnboardingData {
         isAdmin: true,
         createdAt: SEED_TIMESTAMP,
       },
-      auxUser(),
     ],
     currentUserId: ADMIN_USER_ID,
     selectedFeatureIds: [],
     featuresConfirmedAt: undefined,
-    stepState: Object.fromEntries(
-      STEPS.map((s) => [s.id, { assignees: AUX_USER_STEPS.includes(s.id) ? [AUX_USER_ID] : [] }]),
-    ) as unknown as Record<
-      StepId,
-      StepState
-    >,
+    stepState: Object.fromEntries(STEPS.map((s) => [s.id, {}])) as Record<StepId, StepState>,
     records: {
       locations: [],
       jobTypes: [],
@@ -129,7 +107,6 @@ export function createInitialData(): OnboardingData {
       automations: [],
     },
     config: { ...DEFAULT_ACCOUNT_CONFIG },
-    locks: {},
   };
 }
 

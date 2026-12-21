@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { StatusBadge, StepNumber } from '@/components/StepBits';
-import { Alert, AvatarStack, Button, Card, ConfirmDialog, Icon, Tooltip } from '@/components/ui';
+import { Alert, Button, Card, ConfirmDialog, Icon, Tooltip } from '@/components/ui';
 import { STEP_BY_ID } from '@/domain/catalog/steps';
-import { activeLocksForStep } from '@/domain/logic/locks';
-import { blockingSteps, canCompleteStep, canEditStep, canViewStep, stepStatus } from '@/domain/logic/derive';
+import { blockingSteps, canCompleteStep, canEditStep, stepStatus } from '@/domain/logic/derive';
 import { userName } from '@/domain/state';
 import type { StepId } from '@/domain/types';
-import { useCurrentUser, useDerivedSteps, useNow } from '@/store/hooks';
+import { useDerivedSteps } from '@/store/hooks';
 import { useOnboarding } from '@/store/onboarding';
 import { toast } from '@/store/toast';
 import { StepContext } from '@/steps/StepContext';
@@ -18,9 +17,7 @@ export function StepPage() {
   const { t } = useTranslation();
   const { stepId } = useParams<{ stepId: StepId }>();
   const data = useOnboarding();
-  const me = useCurrentUser();
   const derived = useDerivedSteps();
-  const now = useNow(10000);
   const [confirm, setConfirm] = useState(false);
 
   if (!stepId || !(stepId in STEP_BY_ID) || !derived.includes(stepId)) return <Navigate to="/" replace />;
@@ -31,22 +28,9 @@ export function StepPage() {
   const nameOf = (id: string) => userName(data.users.find((u) => u.id === id));
   const Module = STEP_MODULES[stepId];
 
-  if (!canViewStep(data, me, stepId))
-    return (
-      <Card className="p-8">
-        <Alert tone="warning" title={t('This step is not assigned to you')}>
-          {t('Ask your admin to assign it to you.')}{' '}
-          <Link to="/" className="underline">
-            {t('Back to overview')}
-          </Link>
-        </Alert>
-      </Card>
-    );
-
   const blocking = blockingSteps(data, stepId);
-  const editable = canEditStep(data, me, stepId);
-  const check = canCompleteStep(data, me, stepId, now);
-  const locks = activeLocksForStep(data.locks, stepId, now);
+  const editable = canEditStep(data, stepId);
+  const check = canCompleteStep(data, stepId);
 
   return (
     <StepContext.Provider value={{ stepId, editable }}>
@@ -64,11 +48,6 @@ export function StepPage() {
                 <StatusBadge status={status} />
               </div>
               <p className="mt-1 text-sm text-gs-medium">{t(def.description)}</p>
-              <div className="mt-3 flex items-center gap-2 text-xs text-gs-medium">
-                <span>{t('Assignees')}:</span>
-                <AvatarStack names={st.assignees.map(nameOf)} max={6} />
-                {st.assignees.length > 0 && <span>{st.assignees.map(nameOf).join(', ')}</span>}
-              </div>
             </div>
           </div>
           {status !== 'completed' && status !== 'blocked' && (
@@ -79,14 +58,6 @@ export function StepPage() {
             </Tooltip>
           )}
         </div>
-        {locks.length > 0 && status !== 'completed' && (
-          <div className="mt-4">
-            <Alert tone="warning" icon="lock">
-              {t('Being edited:')} {locks.map(([k, l]) => `${k.split(':')[0]} (${nameOf(l.userId)})`).join(', ')}.{' '}
-              {t('The step can be completed once everyone has saved or closed their forms.')}
-            </Alert>
-          </div>
-        )}
       </Card>
 
       {status === 'blocked' ? (
@@ -97,8 +68,7 @@ export function StepPage() {
                 <li key={b}>
                   <strong>
                     {STEP_BY_ID[b].number}. {t(STEP_BY_ID[b].title)}
-                  </strong>{' '}
-                  — {data.stepState[b].assignees.length ? data.stepState[b].assignees.map(nameOf).join(', ') : t('unassigned')}
+                  </strong>
                 </li>
               ))}
             </ul>
@@ -129,8 +99,15 @@ export function StepPage() {
         onConfirm={() => {
           const res = data.completeStep(stepId);
           setConfirm(false);
-          if (res.ok) toast.success(t('Step completed. Payload logged to the console.'));
-          else toast.error(res.error);
+          if (!res.ok) {
+            toast.error(res.error);
+            return;
+          }
+          toast.success(t('Step completed'));
+          void res.sync.then((r) => {
+            if (!r.ok) toast.error(t('Step completed, but the data could not be sent: {{error}}', { error: r.error }));
+            else if (!r.sent) toast.info(t('Upsert endpoint not configured yet. Payload logged to the console.'));
+          });
         }}
       />
     </StepContext.Provider>

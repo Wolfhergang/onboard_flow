@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { UpsertPayload } from '@/domain/payloads';
 import type { LocationData } from '@/domain/types';
 
 // Minimal localStorage for the persist middleware in the node test environment.
@@ -26,48 +27,33 @@ describe('onboarding store', () => {
     expect(s().config.time_zone).toBe('UTC');
   });
 
-  it('update requires holding the lock; seeded records are read-only', () => {
+  it('onboarding records can be updated; seeded records are read-only', () => {
     const id = s().addRecord('locations', loc);
-    expect(s().updateRecord('locations', id, { ...loc, name: 'X1' }).ok).toBe(false);
-    expect(s().acquireLock(`locations:${id}`).ok).toBe(true);
     expect(s().updateRecord('locations', id, { ...loc, name: 'Uptown' }).ok).toBe(true);
     expect(s().records.locations[0].data.name).toBe('Uptown');
     const seedRole = s().records.roles[0];
-    s().acquireLock(`roles:${seedRole.id}`);
     expect(s().updateRecord('roles', seedRole.id, seedRole.data).ok).toBe(false);
   });
 
-  it('other users cannot take a held lock; admin can force-release it', () => {
-    s().addCollaborator({ firstName: 'Ana', lastName: 'Diaz', email: 'ana@example.com', roleId: 'seed-role-2' });
-    const ana = s().users.at(-1)!;
-    const id = s().addRecord('locations', loc);
-    s().setCurrentUser(ana.id);
-    expect(s().acquireLock(`locations:${id}`).ok).toBe(true);
-    s().setCurrentUser('user-admin');
-    expect(s().acquireLock(`locations:${id}`)).toEqual({ ok: false, heldBy: ana.id });
-    s().forceReleaseLock(`locations:${id}`);
-    expect(s().acquireLock(`locations:${id}`).ok).toBe(true);
-  });
-
-  it('rejects duplicate collaborator emails', () => {
-    expect(s().addCollaborator({ firstName: 'A', lastName: 'B', email: 'admin@example.com', roleId: 'seed-role-1' }).ok).toBe(false);
-  });
-
-  it('completing a step logs its payload and unblocks dependents; completion is final', () => {
+  it('completing a step upserts all stored data and unblocks dependents; completion is final', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     s().setSelection([16]);
     s().addRecord('locations', loc);
     expect(s().completeStep('competitions').ok).toBe(false);
-    expect(s().completeStep('locations').ok).toBe(true);
-    expect(log).toHaveBeenCalledWith(
-      '[onboarding] step completed',
-      expect.objectContaining({
-        stepId: 'locations',
-        completedBy: 'Jordan Rivera',
-        completedById: 48213,
-        body: [expect.objectContaining({ name: loc.name })],
-      }),
-    );
+    const res = s().completeStep('locations');
+    expect(res.ok).toBe(true);
+    // No endpoint configured in tests: the placeholder is logged, not sent.
+    expect(res.ok && (await res.sync)).toEqual({ ok: true, sent: false });
+    const [, logged] = log.mock.calls.find((c) => c[0] === '[onboarding] upsert')!;
+    const { payload } = logged as { payload: UpsertPayload };
+    expect(payload.trigger).toMatchObject({ type: 'step_completed', stepId: 'locations', completedById: 48213 });
+    // Every step of the onboarding is included, not just the completed one.
+    expect(payload.steps.map((x) => x.stepId)).toEqual(['configurations', 'locations', 'jobTypes', 'roles', 'levelsFactors', 'competitions']);
+    expect(payload.steps.find((x) => x.stepId === 'locations')).toMatchObject({
+      status: 'completed',
+      completedById: 48213,
+      items: [{ resource: '/api/v1/master/locations', body: expect.objectContaining({ name: loc.name }) }],
+    });
     expect(s().completeStep('locations').ok).toBe(false);
     expect(s().completeStep('jobTypes').ok).toBe(false);
     s().addRecord('jobTypes', { name: 'Cashier', description: '', color: '#ff0000' });
@@ -76,19 +62,11 @@ describe('onboarding store', () => {
     log.mockRestore();
   });
 
-  it('completion is blocked while a record in the step is locked', () => {
-    const id = s().addRecord('locations', loc);
-    s().acquireLock(`locations:${id}`);
-    expect(s().completeStep('locations')).toEqual({ ok: false, error: 'Someone is still editing a record in this step.' });
-  });
-
   it('dropping a feature discards that step data, but never a completed step', () => {
     s().setSelection([14, 16]);
     s().addRecord('competitions', {} as never);
-    s().setAssignees('competitions', ['user-admin']);
     expect(s().setSelection([14]).ok).toBe(true);
     expect(s().records.competitions).toHaveLength(0);
-    expect(s().stepState.competitions.assignees).toEqual([]);
     // levelsFactors keeps its seed when dropped
     s().completeStep('levelsFactors');
     expect(s().setSelection([]).ok).toBe(false);

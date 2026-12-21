@@ -1,6 +1,8 @@
+import { STEP_BY_ID } from './catalog/steps';
+import { deriveSteps, stepStatus } from './logic/derive';
 import type { OnboardingData } from './state';
 import { refId } from './state';
-import type { Rec, StepId } from './types';
+import type { Rec, StepId, StepStatus } from './types';
 
 /** A request the real backend would receive (prototype logs these instead of sending them). */
 export interface ApiRequest {
@@ -12,6 +14,55 @@ export interface ApiRequest {
 const refs = (ids: string[]) => ids.map(refId);
 const created = <T>(list: Rec<T>[]) => list.filter((r) => r.origin === 'onboarding');
 const fileName = (f: { name: string } | null) => f?.name ?? null;
+
+/** One step's data inside an upsert payload. */
+export interface UpsertStep {
+  stepId: StepId;
+  number: string;
+  title: string;
+  status: StepStatus;
+  completedAt: string | null;
+  /** Platform user id of whoever completed the step. */
+  completedById: number | null;
+  /** Records of this step, each tagged with the platform resource it maps to. `temp_id` is the upsert key. */
+  items: { resource: string; body: unknown }[];
+}
+
+/** Body sent to the upsert endpoint. `steps` may hold every step or just one: the endpoint upserts whatever it gets. */
+export interface UpsertPayload {
+  /** What caused this send (the step that was just completed). */
+  trigger: { type: 'step_completed'; stepId: StepId; completedById: number | null; at: string };
+  selectedFeatureIds: number[];
+  steps: UpsertStep[];
+}
+
+/**
+ * Builds the upsert payload from the stored onboarding data.
+ * `stepIds` defaults to every step in this onboarding (core + feature steps); pass a subset to send fragments.
+ */
+export function buildUpsertPayload(data: OnboardingData, triggerStepId: StepId, stepIds?: StepId[]): UpsertPayload {
+  const platformId = (userId?: string) => data.users.find((u) => u.id === userId)?.platformId ?? null;
+  const ids = stepIds ?? deriveSteps(data.selectedFeatureIds);
+  const st = data.stepState[triggerStepId];
+  return {
+    trigger: {
+      type: 'step_completed',
+      stepId: triggerStepId,
+      completedById: platformId(st?.completedBy ?? data.currentUserId),
+      at: st?.completedAt ?? new Date().toISOString(),
+    },
+    selectedFeatureIds: data.selectedFeatureIds,
+    steps: ids.map((id) => ({
+      stepId: id,
+      number: STEP_BY_ID[id].number,
+      title: STEP_BY_ID[id].title,
+      status: stepStatus(data, id),
+      completedAt: data.stepState[id]?.completedAt ?? null,
+      completedById: platformId(data.stepState[id]?.completedBy),
+      items: buildStepRequests(data, id).map((r) => ({ resource: r.path, body: r.body })),
+    })),
+  };
+}
 
 /** Request bodies shaped after the platform's routes and validators (see docs/FEATURES.md). */
 export function buildStepRequests(data: OnboardingData, stepId: StepId): ApiRequest[] {

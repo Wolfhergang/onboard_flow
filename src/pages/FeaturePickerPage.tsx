@@ -36,7 +36,7 @@ export function FeaturePickerPage() {
       );
       return;
     }
-    if (dropped.some((d) => hasOnboardingData(data, d) || data.stepState[d].assignees.length)) {
+    if (dropped.some((d) => hasOnboardingData(data, d))) {
       setPending({ next, dropped });
       return;
     }
@@ -241,7 +241,7 @@ export function FeaturePickerPage() {
         message={
           <>
             <p>
-              {t('This change drops these steps. Their onboarding data and assignments will be discarded:')}
+              {t('This change drops these steps. Their onboarding data will be discarded:')}
             </p>
             <ul className="mt-2 list-disc pl-5">
               {pending?.dropped.map((d) => (

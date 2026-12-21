@@ -14,10 +14,8 @@ export interface StepDef {
   conditionalDeps?: StepId[];
   /** Records the step needs (across its entities) before it can be completed. */
   minRecords?: number;
-  /** Entities whose records belong to this step (used for locks and payloads). */
+  /** Entities whose records belong to this step (used for progress and payloads). */
   entities: EntityKey[];
-  /** Extra lock keys owned by the step (non-entity records). */
-  lockKeys?: string[];
 }
 
 export const STEPS: StepDef[] = [
@@ -29,7 +27,6 @@ export const STEPS: StepDef[] = [
     core: true,
     deps: [],
     entities: [],
-    lockKeys: ['config:main'],
   },
   {
     id: 'locations',

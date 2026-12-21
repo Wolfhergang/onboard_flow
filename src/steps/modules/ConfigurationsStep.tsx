@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { EntityForm, FormGrid, FormSection } from '@/components/form/EntityForm';
 import { MultiSelectField, NumberField, SelectField, SwitchField, TimeField } from '@/components/form/fields';
-import { Alert, Badge, Button, Card, CardHeader } from '@/components/ui';
-import { isExpired } from '@/domain/logic/locks';
+import { Badge, Card, CardHeader } from '@/components/ui';
 import { configSchema } from '@/domain/schemas';
 import { userName } from '@/domain/state';
 import {
@@ -12,12 +11,10 @@ import {
   TIME_ZONES,
   WEEKDAYS,
 } from '@/domain/seed/static';
-import { useCurrentUser, useNow, useRoleOptions, useUserById } from '@/store/hooks';
+import { useRoleOptions, useUserById } from '@/store/hooks';
 import { useOnboarding } from '@/store/onboarding';
 import { toast } from '@/store/toast';
 import { useStep } from '../StepContext';
-
-const KEY = 'config:main';
 
 type ConfigForm = {
   time_zone: string;
@@ -98,32 +95,13 @@ export function ConfigurationsStep() {
   const { editable } = useStep();
   const config = useOnboarding((s) => s.config);
   const updatedBy = useOnboarding((s) => s.configUpdatedBy);
-  const lock = useOnboarding((s) => s.locks[KEY]);
-  const { acquireLock, releaseLock, touchLock, saveConfig, forceReleaseLock } = useOnboarding.getState();
-  const me = useCurrentUser();
+  const { saveConfig } = useOnboarding.getState();
   const userById = useUserById();
   const roleOptions = useRoleOptions();
-  const now = useNow();
-  /** True once this user has started changing the form (and taken the edit lock). */
-  const [editing, setEditing] = useState(false);
   const [formKey, setFormKey] = useState(0);
 
-  const liveLock = lock && !isExpired(lock, now) ? lock : undefined;
-  const lockedByOther = liveLock && liveLock.userId !== me.id;
-  const lostLock = editing && liveLock?.userId !== me.id;
-
-  // Always editable: the edit lock is taken on the first interaction instead of an Edit button.
-  const onActivity = () => {
-    if (editing) return touchLock(KEY);
-    const res = acquireLock(KEY);
-    if (!res.ok) return toast.error(`${userName(userById(res.heldBy))} is editing the configuration.`);
-    setEditing(true);
-  };
-  const stop = () => {
-    releaseLock(KEY);
-    setEditing(false);
-    setFormKey((k) => k + 1);
-  };
+  /** Remount the form so it reloads the saved configuration. */
+  const reset = () => setFormKey((k) => k + 1);
 
   const opts = (xs: (string | number)[]) => xs.map((x) => ({ value: x, label: String(x) }));
   const times = (pairs: [string, string][]) => pairs.map(([name, label]) => <TimeField key={name} name={name} label={label} required />);
@@ -136,41 +114,23 @@ export function ConfigurationsStep() {
         actions={
           <>
             {updatedBy ? <Badge tone="primary">Saved by {userName(userById(updatedBy))}</Badge> : <Badge>Platform defaults</Badge>}
-            {liveLock && (
-              <Badge tone="warning" icon="lock">
-                {liveLock.userId === me.id ? 'You' : userName(userById(liveLock.userId))}
-              </Badge>
-            )}
-            {lockedByOther && me.isAdmin && (
-              <Button size="sm" variant="outline" icon="unlock" onClick={() => forceReleaseLock(KEY)}>
-                Release lock
-              </Button>
-            )}
           </>
         }
       />
       <div className="px-6 pt-5 pb-5">
-        {lostLock && (
-          <div className="mb-4">
-            <Alert tone="error" title="Edit lock lost">
-              Your lock expired or was released by the admin. Cancel to reload the configuration and try again.
-            </Alert>
-          </div>
-        )}
         <EntityForm<ConfigForm>
           key={formKey}
           schema={configSchema}
           initial={toForm(config)}
-          readOnly={!editable || !!lockedByOther}
+          readOnly={!editable}
           hideFooterWhenReadOnly
           submitLabel="Save configuration"
-          onActivity={editable && !lockedByOther ? onActivity : undefined}
-          onCancel={stop}
+          onCancel={reset}
           onSubmit={(v) => {
             const res = saveConfig(fromForm(v));
             if (!res.ok) return toast.error(res.error);
             toast.success('Configuration saved.');
-            stop();
+            reset();
           }}
         >
           {(form) => {

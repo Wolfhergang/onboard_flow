@@ -15,11 +15,9 @@ export function FeedbackStep() {
   const [cat, setCat] = useState<Cat>('Manager');
   const { editable } = useStep();
   const all = useRecords('feedbackQuestions');
-  const locks = useOnboarding((s) => s.locks);
   const patchRecords = useOnboarding((s) => s.patchRecords);
   const locationOptions = useLocationOptions();
   const rows = all.filter((r) => r.data.category === cat).sort((a, b) => a.data.sequence - b.data.sequence);
-  const anyLocked = rows.some((r) => locks[`feedbackQuestions:${r.id}`]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -76,12 +74,11 @@ export function FeedbackStep() {
       />
       {editable && rows.length > 1 && (
         <Card>
-          <CardHeader title="Question order" description={anyLocked ? 'Reordering is paused while a question is being edited.' : 'Drag to change the order team members see.'} />
+          <CardHeader title="Question order" description="Drag to change the order team members see." />
           <div className="p-4">
             <SortableList
               items={rows}
               getId={(r) => r.id}
-              disabled={anyLocked}
               onReorder={(next) => patchRecords('feedbackQuestions', next.map((r, i) => ({ id: r.id, data: { sequence: i + 1 } })))}
               renderItem={(r) => <span className="text-sm">{r.data.question}</span>}
             />

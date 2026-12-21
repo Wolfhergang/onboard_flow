@@ -6,7 +6,6 @@ import {
   blockingSteps,
   canCompleteStep,
   canEditStep,
-  canViewStep,
   dependenciesOf,
   deriveSteps,
   droppedSteps,
@@ -86,41 +85,26 @@ describe('status & access', () => {
     expect(stepStatus(d, 'roles')).toBe('available');
   });
 
-  it('assignees see only their steps; admin sees all', () => {
+  it('completed steps are no longer editable', () => {
     const d = createInitialData();
-    const admin = d.users[0];
-    const ana = { ...admin, id: 'ana', isAdmin: false };
-    d.users.push(ana);
-    d.stepState.locations.assignees = ['ana'];
-    expect(canViewStep(d, admin, 'jobTypes')).toBe(true);
-    expect(canViewStep(d, ana, 'locations')).toBe(true);
-    expect(canViewStep(d, ana, 'jobTypes')).toBe(false);
-    expect(canEditStep(d, ana, 'locations')).toBe(true);
+    expect(canEditStep(d, 'locations')).toBe(true);
     complete(d, 'locations');
-    expect(canEditStep(d, ana, 'locations')).toBe(false);
+    expect(canEditStep(d, 'locations')).toBe(false);
   });
 
-  it('completion is refused while blocked, locked or not assigned', () => {
+  it('completion is refused while blocked or missing records', () => {
     const d = createInitialData();
-    const admin = d.users[0];
-    const bob = { ...admin, id: 'bob', isAdmin: false };
     d.selectedFeatureIds = [16];
-    expect(canCompleteStep(d, admin, 'competitions').ok).toBe(false);
-    expect(canCompleteStep(d, bob, 'locations').ok).toBe(false);
-    const now = 1_000_000;
+    expect(canCompleteStep(d, 'competitions').ok).toBe(false);
     // Locations needs at least one record
-    expect(canCompleteStep(d, admin, 'locations', now)).toEqual({
+    expect(canCompleteStep(d, 'locations')).toEqual({
       ok: false,
       reason: 'Add at least 1 record before completing this step.',
     });
     d.records.locations.push({ id: 'l1', origin: 'onboarding', createdBy: 'user-admin', createdAt: '', data: {} as never });
-    d.locks['locations:l1'] = { userId: 'bob', acquiredAt: now, lastActivity: now };
-    const res = canCompleteStep(d, admin, 'locations', now);
-    expect(res.ok).toBe(false);
-    // An expired lock no longer blocks
-    expect(canCompleteStep(d, admin, 'locations', now + 31 * 60 * 1000).ok).toBe(true);
+    expect(canCompleteStep(d, 'locations').ok).toBe(true);
     // Steps outside the derived set can't be completed
-    expect(canCompleteStep(d, admin, 'skills', now).ok).toBe(false);
+    expect(canCompleteStep(d, 'skills').ok).toBe(false);
   });
 
   it('progress counts derived steps', () => {

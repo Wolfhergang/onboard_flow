@@ -1,8 +1,7 @@
 import { featureById } from '../catalog/features';
 import { CORE_STEP_IDS, STEP_BY_ID, STEPS } from '../catalog/steps';
 import type { OnboardingData } from '../state';
-import type { StepId, StepStatus, User } from '../types';
-import { activeLocksForStep } from './locks';
+import type { StepId, StepStatus } from '../types';
 
 /** Core steps plus the optional steps the picked features need, in catalog order. */
 export function deriveSteps(featureIds: number[]): StepId[] {
@@ -53,26 +52,15 @@ export function stepStatus(data: OnboardingData, stepId: StepId): StepStatus {
   return hasOnboardingData(data, stepId) ? 'in_progress' : 'available';
 }
 
-export function canViewStep(data: OnboardingData, user: User | undefined, stepId: StepId) {
-  if (!user) return false;
-  return user.isAdmin || data.stepState[stepId].assignees.includes(user.id);
-}
-
-/** Can the user add/edit data in this step right now? */
-export function canEditStep(data: OnboardingData, user: User | undefined, stepId: StepId) {
-  return canViewStep(data, user, stepId) && stepStatus(data, stepId) !== 'completed' && !blockingSteps(data, stepId).length;
+/** Can data be added/edited in this step right now? */
+export function canEditStep(data: OnboardingData, stepId: StepId) {
+  return stepStatus(data, stepId) !== 'completed' && !blockingSteps(data, stepId).length;
 }
 
 export type CompleteCheck = { ok: true } | { ok: false; reason: string };
 
-export function canCompleteStep(
-  data: OnboardingData,
-  user: User | undefined,
-  stepId: StepId,
-  now: number = Date.now(),
-): CompleteCheck {
+export function canCompleteStep(data: OnboardingData, stepId: StepId): CompleteCheck {
   if (!deriveSteps(data.selectedFeatureIds).includes(stepId)) return { ok: false, reason: 'Step is not part of this onboarding.' };
-  if (!canViewStep(data, user, stepId)) return { ok: false, reason: 'Only assignees or the admin can complete this step.' };
   if (isCompleted(data, stepId)) return { ok: false, reason: 'Step is already completed.' };
   const blocking = blockingSteps(data, stepId);
   if (blocking.length)
@@ -80,8 +68,6 @@ export function canCompleteStep(
   const def = STEP_BY_ID[stepId];
   if (def.minRecords && def.entities.reduce((n, e) => n + data.records[e].length, 0) < def.minRecords)
     return { ok: false, reason: `Add at least ${def.minRecords} ${def.minRecords === 1 ? 'record' : 'records'} before completing this step.` };
-  if (activeLocksForStep(data.locks, stepId, now).length)
-    return { ok: false, reason: 'Someone is still editing a record in this step.' };
   return { ok: true };
 }
 
@@ -91,9 +77,9 @@ export function droppedSteps(prev: number[], next: number[]): StepId[] {
   return deriveSteps(prev).filter((s) => !after.has(s));
 }
 
-/** Progress over all derived steps, or over a given subset (e.g. the steps assigned to one user). */
-export function progress(data: OnboardingData, stepIds?: StepId[]) {
-  const derived = stepIds ?? deriveSteps(data.selectedFeatureIds);
+/** Progress over all derived steps. */
+export function progress(data: OnboardingData) {
+  const derived = deriveSteps(data.selectedFeatureIds);
   const done = derived.filter((s) => isCompleted(data, s)).length;
   return { done, total: derived.length, pct: derived.length ? Math.round((done / derived.length) * 100) : 0 };
 }

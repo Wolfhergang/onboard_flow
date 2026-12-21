@@ -381,9 +381,3 @@ export const configSchema = z
     }
   });
 
-export const collaboratorSchema = z.object({
-  firstName: req(2, 25),
-  lastName: req(2, 25),
-  email: req(5, 80).pipe(z.email('Invalid email')),
-  roleId: reqId,
-});

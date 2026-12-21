@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildStepRequests } from './payloads';
+import { buildStepRequests, buildUpsertPayload } from './payloads';
 import { createInitialData, refId } from './state';
 
 describe('payloads', () => {
@@ -38,5 +38,19 @@ describe('payloads', () => {
   it('configuration sends the code→value map with time_format', () => {
     const [req] = buildStepRequests(createInitialData(), 'configurations');
     expect(req.body).toMatchObject({ time_zone: 'UTC', date_format: 'MM/DD/YYYY', time_format: 'HH:mm A' });
+  });
+
+  it('upsert payload holds every onboarding step by default, or only the steps asked for', () => {
+    const d = createInitialData();
+    d.selectedFeatureIds = [16];
+    d.stepState.configurations = { completedAt: '2026-12-21T00:00:00.000Z', completedBy: 'user-admin' };
+    const all = buildUpsertPayload(d, 'configurations');
+    expect(all.trigger).toEqual({ type: 'step_completed', stepId: 'configurations', completedById: 48213, at: '2026-12-21T00:00:00.000Z' });
+    expect(all.steps.map((s) => s.stepId)).toEqual(['configurations', 'locations', 'jobTypes', 'roles', 'levelsFactors', 'competitions']);
+    expect(all.steps[0]).toMatchObject({ status: 'completed', completedById: 48213, items: [{ resource: '/api/v1/payment/update-account/:account_configuration_id' }] });
+    expect(all.steps[1]).toMatchObject({ status: 'available', completedAt: null, completedById: null, items: [] });
+
+    const one = buildUpsertPayload(d, 'configurations', ['configurations']);
+    expect(one.steps.map((s) => s.stepId)).toEqual(['configurations']);
   });
 });

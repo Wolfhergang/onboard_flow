@@ -290,21 +290,14 @@ export interface User {
   lastName: string;
   email: string;
   roleId: string;
-  /** The primary tenant admin: picks features, assigns steps, sees/edits everything. */
+  /** The primary tenant admin: picks features and sees/edits every step. */
   isAdmin: boolean;
   createdAt: string;
 }
 
 export interface StepState {
-  assignees: string[];
   completedAt?: string;
   completedBy?: string;
-}
-
-export interface Lock {
-  userId: string;
-  acquiredAt: number;
-  lastActivity: number;
 }
 
 export type StepStatus = 'blocked' | 'available' | 'in_progress' | 'completed';
