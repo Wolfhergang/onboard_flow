@@ -9,7 +9,6 @@ import { QUESTION_TYPES } from '@/domain/seed/generated';
 import { reportGroupSchema, reportQuestionSchema, reportSchema } from '@/domain/schemas';
 import type { ReportData, ReportGroup, ReportQuestion } from '@/domain/types';
 import { useJobTypeOptions, useLocationOptions, useRecords } from '@/store/hooks';
-import { toast } from '@/store/toast';
 import { EntitySection, uniqueName } from '../EntitySection';
 
 const typeTitle = (id: number) => QUESTION_TYPES.find((q) => q.id === id)?.title ?? '—';
@@ -239,7 +238,6 @@ function CloneFrom() {
           setValue('groups', groups);
           setValue('questions', questions);
           if (!getValues('name')) setValue('name', `${src.data.name} (copy)`.slice(0, 50));
-          toast.info(`Copied ${questions.length} questions from "${src.data.name}".`);
         }}
       />
     </FormField>

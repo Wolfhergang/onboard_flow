@@ -32,7 +32,6 @@ export function OverviewPage() {
     }
     setConfiguring(false);
     if (!res.ok) toast.error(res.error);
-    else toast.info(t('Configure endpoint not configured yet. Request logged to the console.'));
   };
 
   return (
@@ -67,8 +66,9 @@ export function OverviewPage() {
             </div>
             <ProgressBar value={p.pct} className="mt-3" />
             {allDone && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gs-light pt-4">
-                <p className="text-sm text-gs-medium">
+              // Centered, with room around the button so its pulse ring never touches the edges.
+              <div className="mt-6 flex flex-col items-center gap-6 border-t border-gs-light px-4 pt-8 pb-4 text-center">
+                <p className="max-w-md text-sm text-gs-medium">
                   {t(
                     'All steps are completed. Configure the platform to finish onboarding and continue in OneTeam360.',
                   )}
@@ -97,80 +97,69 @@ export function OverviewPage() {
             </div>
           )}
 
-          {stepGroups.map((group, gi) => (
-            <Fragment key={gi}>
-              {gi > 0 && <hr className="my-6 border-gs-lightest" />}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {group.map((id) => {
-                  const def = STEP_BY_ID[id];
-                  const status = stepStatus(data, id);
-                  const blocking = blockingSteps(data, id);
-                  const st = data.stepState[id];
-                  // Setup complete: frozen, greyed-out cards showing only the title; no way into the step.
-                  if (allDone)
+          {/* Setup complete: the step cards are hidden; only the progress card and Configure Platform remain. */}
+          {!allDone &&
+            stepGroups.map((group, gi) => (
+              <Fragment key={gi}>
+                {gi > 0 && <hr className="my-6 border-gs-lightest" />}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {group.map((id) => {
+                    const def = STEP_BY_ID[id];
+                    const status = stepStatus(data, id);
+                    const blocking = blockingSteps(data, id);
+                    const st = data.stepState[id];
+                    // Completed step: collapsed to one row (check, title, completion date); final, so not clickable.
+                    if (status === 'completed')
+                      return (
+                        <Card key={id} className="flex items-center gap-3 self-start p-4" aria-disabled>
+                          <StepCheck status={status} />
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-semibold text-secondary">{t(def.title)}</h3>
+                            {st.completedAt && (
+                              <p className="truncate text-xs text-success-dark">
+                                Completed: {new Date(st.completedAt).toLocaleString()}
+                              </p>
+                            )}
+                          </div>
+                        </Card>
+                      );
                     return (
-                      <Card
-                        key={id}
-                        className="flex items-center gap-3 bg-gs-bg! p-4 shadow-none!"
-                        aria-disabled
-                      >
-                        {/* Only the card is greyed out: the green check stays. */}
-                        <StepCheck status={status} />
-                        <h3 className="font-semibold text-gs-component">{t(def.title)}</h3>
-                      </Card>
-                    );
-                  // Completed step: collapsed to one row (check, title, completion date); final, so not clickable.
-                  if (status === 'completed')
-                    return (
-                      <Card key={id} className="flex items-center gap-3 self-start p-4" aria-disabled>
-                        <StepCheck status={status} />
-                        <div className="min-w-0 flex-1">
-                          <h3 className="font-semibold text-secondary">{t(def.title)}</h3>
-                          {st.completedAt && (
-                            <p className="truncate text-xs text-success-dark">
-                              Completed: {new Date(st.completedAt).toLocaleString()}
-                            </p>
-                          )}
-                        </div>
-                      </Card>
-                    );
-                  return (
-                    <Link key={id} to={`/steps/${id}`} className="group">
-                      <Card className="flex h-full flex-col gap-3 p-5 transition-shadow group-hover:border-primary-disabled group-hover:shadow-md">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-center gap-3">
-                            <StepCheck status={status} />
-                            <div>
-                              <h3 className="font-semibold text-secondary">{t(def.title)}</h3>
-                              {def.core && (
-                                <span className="text-xs text-gs-component">{t('Always required')}</span>
-                              )}
+                      <Link key={id} to={`/steps/${id}`} className="group">
+                        <Card className="flex h-full flex-col gap-3 p-5 transition-shadow group-hover:border-primary-disabled group-hover:shadow-md">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                              <StepCheck status={status} />
+                              <div>
+                                <h3 className="font-semibold text-secondary">{t(def.title)}</h3>
+                                {def.core && (
+                                  <span className="text-xs text-gs-component">{t('Always required')}</span>
+                                )}
+                              </div>
                             </div>
+                            <StatusBadge status={status} />
                           </div>
-                          <StatusBadge status={status} />
-                        </div>
-                        <p className="text-sm text-gs-medium">{t(def.description)}</p>
-                        {status === 'blocked' && (
-                          <div className="rounded-md bg-gs-bg px-3 py-2 text-xs text-gs-medium">
-                            <Icon name="lock" className="mr-1 inline h-3 w-3" />
-                            {t('Waiting on')}{' '}
-                            {blocking
-                              .map((b) => `${STEP_BY_ID[b].number}. ${STEP_BY_ID[b].title}`)
-                              .join(' · ')}
+                          <p className="text-sm text-gs-medium">{t(def.description)}</p>
+                          {status === 'blocked' && (
+                            <div className="rounded-md bg-gs-bg px-3 py-2 text-xs text-gs-medium">
+                              <Icon name="lock" className="mr-1 inline h-3 w-3" />
+                              {t('Waiting on')}{' '}
+                              {blocking
+                                .map((b) => `${STEP_BY_ID[b].number}. ${STEP_BY_ID[b].title}`)
+                                .join(' · ')}
+                            </div>
+                          )}
+                          <div className="mt-auto flex items-center justify-end pt-2">
+                            <span className="flex items-center gap-1 text-sm font-medium text-primary-link group-hover:underline">
+                              {t('Open')} <Icon name="arrowRight" />
+                            </span>
                           </div>
-                        )}
-                        <div className="mt-auto flex items-center justify-end pt-2">
-                          <span className="flex items-center gap-1 text-sm font-medium text-primary-link group-hover:underline">
-                            {t('Open')} <Icon name="arrowRight" />
-                          </span>
-                        </div>
-                      </Card>
-                    </Link>
-                  );
-                })}
-              </div>
-            </Fragment>
-          ))}
+                        </Card>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </Fragment>
+            ))}
         </div>
 
         <aside>

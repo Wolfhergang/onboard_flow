@@ -129,7 +129,6 @@ export function ConfigurationsStep() {
           onSubmit={(v) => {
             const res = saveConfig(fromForm(v));
             if (!res.ok) return toast.error(res.error);
-            toast.success('Configuration saved.');
             reset();
           }}
         >

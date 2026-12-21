@@ -60,7 +60,6 @@ export function FeaturePickerPage() {
       toast.error(t(res.error));
       return;
     }
-    toast.success(t('Feature selection confirmed.'));
     navigate('/');
   };
 

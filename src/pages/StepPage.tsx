@@ -106,11 +106,9 @@ export function StepPage() {
             toast.error(res.error);
             return;
           }
-          toast.success(t('Step completed'));
           navigate('/');
           void res.sync.then((r) => {
             if (!r.ok) toast.error(t('Step completed, but the data could not be sent: {{error}}', { error: r.error }));
-            else if (!r.sent) toast.info(t('Upsert endpoint not configured yet. Payload logged to the console.'));
           });
         }}
       />

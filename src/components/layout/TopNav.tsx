@@ -6,7 +6,6 @@ import { Avatar, Button, ConfirmDialog } from '@/components/ui';
 import { userName } from '@/domain/state';
 import { useCurrentUser } from '@/store/hooks';
 import { useOnboarding } from '@/store/onboarding';
-import { toast } from '@/store/toast';
 
 export function TopNav() {
   const { t } = useTranslation();
@@ -77,7 +76,6 @@ export function TopNav() {
         onConfirm={() => {
           resetDemo();
           setConfirmReset(false);
-          toast.success(t('Demo reset.'));
         }}
       />
     </header>

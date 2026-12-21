@@ -57,10 +57,8 @@ export function EntitySection<K extends EntityKey>(props: EntitySectionProps<K>)
         toast.error(res.error);
         return;
       }
-      toast.success(`${singular} updated.`);
     } else {
       addRecord(entity, final);
-      toast.success(`${singular} added.`);
     }
     setMode(null);
   };
