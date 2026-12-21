@@ -51,8 +51,9 @@ export function OverviewPage() {
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="min-w-0">
-          <Card className="mb-6 p-5">
+        {/* Setup complete: main column and sidebar stretch to the same height. */}
+        <div className={allDone ? 'flex min-w-0 flex-col' : 'min-w-0'}>
+          <Card className={allDone ? 'flex flex-1 flex-col p-5' : 'mb-6 p-5'}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-medium text-secondary">{t('Overall progress')}</p>
@@ -67,7 +68,7 @@ export function OverviewPage() {
             <ProgressBar value={p.pct} className="mt-3" />
             {allDone && (
               // Centered, with room around the button so its pulse ring never touches the edges.
-              <div className="mt-6 flex flex-col items-center gap-6 border-t border-gs-light px-4 pt-8 pb-4 text-center">
+              <div className="mt-6 flex flex-1 flex-col items-center justify-center gap-6 border-t border-gs-light px-4 pt-8 pb-4 text-center">
                 <p className="max-w-md text-sm text-gs-medium">
                   {t(
                     'All steps are completed. Configure the platform to finish onboarding and continue in OneTeam360.',
@@ -163,7 +164,7 @@ export function OverviewPage() {
         </div>
 
         <aside>
-          <SetupStepsCard steps={derived} />
+          <SetupStepsCard steps={derived} className={allDone ? 'h-full' : undefined} />
         </aside>
       </div>
     </>

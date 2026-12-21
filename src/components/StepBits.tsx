@@ -60,11 +60,17 @@ export function StepCheck({ status }: { status: StepStatus }) {
 }
 
 /** Sticky sidebar card listing the setup steps the selected features need, in suggested order. */
-export function SetupStepsCard({ steps }: { steps: StepId[] }) {
+export function SetupStepsCard({
+  steps,
+  className = 'sticky top-24',
+}: {
+  steps: StepId[];
+  className?: string;
+}) {
   const { t } = useTranslation();
   const data = useOnboarding();
   return (
-    <Card className="sticky top-24">
+    <Card className={className}>
       <CardHeader title={t('Setup steps required')} />
       <ul className="flex flex-col gap-2 p-4">
         {suggestedOrder(steps).map((s, i) => {
