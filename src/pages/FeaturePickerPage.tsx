@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/TopNav';
-import { StepNumber } from '@/components/StepBits';
-import { Alert, Badge, Button, Card, CardHeader, ConfirmDialog, Icon } from '@/components/ui';
+import { SetupStepsCard } from '@/components/StepBits';
+import { Alert, Badge, Button, Card, ConfirmDialog, Icon } from '@/components/ui';
 import { FEATURE_GROUPS, type Feature, type FeatureGroup } from '@/domain/catalog/features';
 import { STEP_BY_ID } from '@/domain/catalog/steps';
-import { deriveSteps, droppedSteps, hasOnboardingData, isSetupComplete, suggestedOrder } from '@/domain/logic/derive';
+import { deriveSteps, droppedSteps, hasOnboardingData, isSetupComplete } from '@/domain/logic/derive';
 import type { StepId } from '@/domain/types';
 import { useOnboarding } from '@/store/onboarding';
 import { toast } from '@/store/toast';
@@ -227,20 +227,7 @@ export function FeaturePickerPage() {
         </div>
 
         <aside>
-          <Card className="sticky top-24">
-            <CardHeader
-              title={t('Setup steps required')}
-            />
-            <ul className="flex flex-col gap-2 p-4">
-              {suggestedOrder(derived).map((s, i) => (
-                <li key={s} className="flex items-center gap-3 text-sm">
-                  <StepNumber number={String(i + 1)} />
-                  <span className="flex-1 text-secondary">{t(STEP_BY_ID[s].title)}</span>
-                  {STEP_BY_ID[s].core && <Badge>{t('Core')}</Badge>}
-                </li>
-              ))}
-            </ul>
-          </Card>
+          <SetupStepsCard steps={derived} />
         </aside>
       </div>
 
@@ -251,9 +238,7 @@ export function FeaturePickerPage() {
         confirmLabel={t('Remove')}
         message={
           <>
-            <p>
-              {t('This change drops these steps. Their onboarding data will be discarded:')}
-            </p>
+            <p>{t('This change drops these steps. Their onboarding data will be discarded:')}</p>
             <ul className="mt-2 list-disc pl-5">
               {pending?.dropped.map((d) => (
                 <li key={d}>
