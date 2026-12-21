@@ -83,3 +83,12 @@ export function progress(data: OnboardingData) {
   const done = derived.filter((s) => isCompleted(data, s)).length;
   return { done, total: derived.length, pct: derived.length ? Math.round((done / derived.length) * 100) : 0 };
 }
+
+/**
+ * Every step of this onboarding is completed. The setup is then frozen: the only actions left are
+ * configuring the platform and adding features (which adds steps and reopens the setup).
+ */
+export function isSetupComplete(data: OnboardingData): boolean {
+  const p = progress(data);
+  return p.total > 0 && p.done === p.total;
+}

@@ -7,7 +7,7 @@ import { StepNumber } from '@/components/StepBits';
 import { Alert, Badge, Button, Card, CardHeader, ConfirmDialog, Icon } from '@/components/ui';
 import { FEATURE_GROUPS, type Feature, type FeatureGroup } from '@/domain/catalog/features';
 import { STEP_BY_ID } from '@/domain/catalog/steps';
-import { deriveSteps, droppedSteps, hasOnboardingData, suggestedOrder } from '@/domain/logic/derive';
+import { deriveSteps, droppedSteps, hasOnboardingData, isSetupComplete, suggestedOrder } from '@/domain/logic/derive';
 import type { StepId } from '@/domain/types';
 import { useOnboarding } from '@/store/onboarding';
 import { toast } from '@/store/toast';
@@ -22,10 +22,16 @@ export function FeaturePickerPage() {
   const firstTime = !data.featuresConfirmedAt;
   const selected = data.selectedFeatureIds;
   const derived = deriveSteps(selected);
+  // A completed setup is frozen: features can be added (reopening the setup) but not removed.
+  const setupComplete = isSetupComplete(data);
   const [expanded, setExpanded] = useState<number[]>(FEATURE_GROUPS.map((g) => g.id));
   const [pending, setPending] = useState<{ next: number[]; dropped: StepId[] } | null>(null);
 
   const apply = (next: number[]) => {
+    if (setupComplete && selected.some((id) => !next.includes(id))) {
+      toast.error(t('Setup is complete: features can be added, not removed.'));
+      return;
+    }
     const dropped = droppedSteps(selected, next);
     const blocked = dropped.filter((d) => data.stepState[d].completedAt);
     if (blocked.length) {
@@ -58,8 +64,9 @@ export function FeaturePickerPage() {
     navigate('/');
   };
 
-  /** Removing this feature (alone) would drop a completed step. */
+  /** Removing this feature (alone) would drop a completed step, or the setup is complete. */
   const lockedOn = (ids: number[]) => {
+    if (setupComplete) return true;
     const next = selected.filter((x) => !ids.includes(x));
     return droppedSteps(selected, next).some((d) => data.stepState[d].completedAt);
   };
@@ -180,7 +187,11 @@ export function FeaturePickerPage() {
                                 locked ? 'cursor-not-allowed' : 'cursor-pointer hover:bg-gs-bg',
                               )}
                               title={
-                                locked ? t('A step this feature needs is already completed.') : undefined
+                                locked
+                                  ? setupComplete
+                                    ? t('Setup is complete: features can be added, not removed.')
+                                    : t('A step this feature needs is already completed.')
+                                  : undefined
                               }
                             >
                               <input

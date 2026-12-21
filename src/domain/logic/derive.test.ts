@@ -9,6 +9,7 @@ import {
   dependenciesOf,
   deriveSteps,
   droppedSteps,
+  isSetupComplete,
   progress,
   stepStatus,
   suggestedOrder,
@@ -110,6 +111,15 @@ describe('status & access', () => {
   it('progress counts derived steps', () => {
     const d = complete(createInitialData(), 'locations');
     expect(progress(d)).toEqual({ done: 1, total: 4, pct: 25 });
+  });
+
+  it('setup is complete only when every derived step is completed', () => {
+    const d = createInitialData();
+    expect(isSetupComplete(d)).toBe(false);
+    complete(d, ...CORE_STEP_IDS.slice(0, -1));
+    expect(isSetupComplete(d)).toBe(false);
+    complete(d, ...CORE_STEP_IDS);
+    expect(isSetupComplete(d)).toBe(true);
   });
 
   it('suggested order puts every prerequisite before the step that needs it', () => {

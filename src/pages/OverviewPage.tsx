@@ -1,13 +1,16 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { requestPlatformConfiguration } from '@/api/configurePlatform';
 import { PageHeader } from '@/components/layout/TopNav';
 import { StatusBadge, StepNumber } from '@/components/StepBits';
 import { Alert, Button, Card, Icon, ProgressBar } from '@/components/ui';
 import { STEP_BY_ID } from '@/domain/catalog/steps';
-import { blockingSteps, progress, stepStatus } from '@/domain/logic/derive';
+import { blockingSteps, isSetupComplete, progress, stepStatus } from '@/domain/logic/derive';
 import { userName } from '@/domain/state';
 import { useDerivedSteps } from '@/store/hooks';
 import { useOnboarding } from '@/store/onboarding';
+import { toast } from '@/store/toast';
 
 export function OverviewPage() {
   const { t } = useTranslation();
@@ -15,6 +18,20 @@ export function OverviewPage() {
   const derived = useDerivedSteps();
   const p = progress(data);
   const nameOf = (id: string) => userName(data.users.find((u) => u.id === id));
+  const allDone = isSetupComplete(data);
+  const [configuring, setConfiguring] = useState(false);
+
+  const configurePlatform = async () => {
+    setConfiguring(true);
+    const res = await requestPlatformConfiguration();
+    if (res.ok && res.sent) {
+      window.location.assign(res.redirectUrl);
+      return; // keep the button disabled while the browser leaves
+    }
+    setConfiguring(false);
+    if (!res.ok) toast.error(res.error);
+    else toast.info(t('Configure endpoint not configured yet. Request logged to the console.'));
+  };
 
   return (
     <>
@@ -43,6 +60,22 @@ export function OverviewPage() {
           <span className="text-2xl font-semibold text-primary-variant">{p.pct}%</span>
         </div>
         <ProgressBar value={p.pct} className="mt-3" />
+        {allDone && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gs-light pt-4">
+            <p className="text-sm text-gs-medium">
+              {t('All steps are completed. Configure the platform to finish onboarding and continue in OneTeam360.')}
+            </p>
+            <Button
+              icon="sparkles"
+              disabled={configuring}
+              onClick={() => void configurePlatform()}
+              // Pulses until clicked; respects the OS "reduce motion" setting.
+              className={configuring ? undefined : 'motion-safe:animate-cta-pulse hover:animate-none'}
+            >
+              {configuring ? t('Configuring…') : t('Configure Platform')}
+            </Button>
+          </div>
+        )}
       </Card>
 
       {data.selectedFeatureIds.length === 0 && (
@@ -64,6 +97,15 @@ export function OverviewPage() {
           const status = stepStatus(data, id);
           const blocking = blockingSteps(data, id);
           const st = data.stepState[id];
+          // Setup complete: frozen, greyed-out cards showing only the title; no way into the step.
+          if (allDone)
+            return (
+              <Card key={id} className="flex items-center gap-3 bg-gs-bg! p-4 shadow-none!" aria-disabled>
+                {/* Only the card is greyed out: the green check stays. */}
+                <StepNumber number={def.number} status={status} />
+                <h3 className="font-semibold text-gs-component">{t(def.title)}</h3>
+              </Card>
+            );
           return (
             <Link key={id} to={`/steps/${id}`} className="group">
               <Card className="flex h-full flex-col gap-3 p-5 transition-shadow group-hover:border-primary-disabled group-hover:shadow-md">

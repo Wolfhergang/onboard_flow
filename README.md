@@ -15,6 +15,17 @@ POST <VITE_ONBOARDING_UPSERT_URL>
 
 The endpoint doesn't exist yet: `/api/v1/onboarding/upsert` is a placeholder. Until `VITE_ONBOARDING_UPSERT_URL` is set, nothing is sent and the payload is only logged as `[onboarding] upsert`.
 
+Once **every** step is completed, the overview shows a **Configure Platform** button (`src/api/configurePlatform.ts`). It calls a second endpoint with no body:
+
+```
+POST <VITE_ONBOARDING_CONFIGURE_URL>
+→ 2xx { received: true, sessionToken: "<opaque token>" }
+```
+
+The onboarder then redirects the admin to `<VITE_OT360_URL>?sessionToken=<token>` for session transfer. This endpoint doesn't exist yet either (`/api/v1/onboarding/configure` is a placeholder). Until `VITE_ONBOARDING_CONFIGURE_URL` is set, the click is only logged as `[onboarding] configure platform` and no redirect happens.
+
+See `.env.example` for all variables. They are read at build time (Vite `VITE_*`), so on Render set them as service environment variables before the build.
+
 ## Run
 
 ```sh
@@ -41,7 +52,7 @@ What `render.yaml` sets up:
 - Rewrite `/* → /index.html`, so deep links like `/steps/locations` or `/features` work on reload.
 - `Cache-Control`: hashed `/assets/*` cached for a year; `index.html` always revalidated.
 
-No environment variables or backend are needed: all state stays in the browser's `localStorage`.
+No backend is needed to run the prototype: all state stays in the browser's `localStorage`. The `VITE_*` variables in `.env.example` are optional; set them only to send data to real endpoints.
 
 ## How it works
 

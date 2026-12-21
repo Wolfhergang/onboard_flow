@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { StatusBadge, StepNumber } from '@/components/StepBits';
 import { Alert, Button, Card, ConfirmDialog, Icon, Tooltip } from '@/components/ui';
 import { STEP_BY_ID } from '@/domain/catalog/steps';
-import { blockingSteps, canCompleteStep, canEditStep, stepStatus } from '@/domain/logic/derive';
+import { blockingSteps, canCompleteStep, canEditStep, isSetupComplete, stepStatus } from '@/domain/logic/derive';
 import { userName } from '@/domain/state';
 import type { StepId } from '@/domain/types';
 import { useDerivedSteps } from '@/store/hooks';
@@ -18,9 +18,12 @@ export function StepPage() {
   const { stepId } = useParams<{ stepId: StepId }>();
   const data = useOnboarding();
   const derived = useDerivedSteps();
+  const navigate = useNavigate();
   const [confirm, setConfirm] = useState(false);
 
   if (!stepId || !(stepId in STEP_BY_ID) || !derived.includes(stepId)) return <Navigate to="/" replace />;
+  // Once the setup is complete, steps can no longer be opened.
+  if (isSetupComplete(data)) return <Navigate to="/" replace />;
 
   const def = STEP_BY_ID[stepId];
   const status = stepStatus(data, stepId);
@@ -104,6 +107,7 @@ export function StepPage() {
             return;
           }
           toast.success(t('Step completed'));
+          navigate('/');
           void res.sync.then((r) => {
             if (!r.ok) toast.error(t('Step completed, but the data could not be sent: {{error}}', { error: r.error }));
             else if (!r.sent) toast.info(t('Upsert endpoint not configured yet. Payload logged to the console.'));
