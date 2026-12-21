@@ -28,7 +28,7 @@ export function LocationsStep() {
       entity="locations"
       title="Locations"
       singular="Location"
-      description="Every team member, report and competition is tied to one or more locations."
+      description="Every team member and report is tied to one or more locations."
       defaults={emptyLocation}
       validate={uniqueName((d: LocationData) => d.name)}
       columns={[

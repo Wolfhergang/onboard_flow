@@ -164,7 +164,7 @@ export const useOnboarding = create<OnboardingStore>()(
     }),
     {
       name: 'ot360-onboarder',
-      version: 7,
+      version: 8,
       migrate: (persisted, version) => {
         const s = persisted as OnboardingData;
         // v3: the Team members step (and its employee records) moved to the app.
@@ -191,6 +191,12 @@ export const useOnboarding = create<OnboardingStore>()(
           delete (s.stepState as Record<string, unknown>).automations;
           delete (s.records as Record<string, unknown>).automations;
           s.selectedFeatureIds = s.selectedFeatureIds.filter((id) => id !== 26);
+        }
+        // v8: competitions and skill reviews (#16, #8) are no longer configured in the app.
+        if (version < 8) {
+          delete (s.stepState as Record<string, unknown>).competitions;
+          delete (s.records as Record<string, unknown>).competitions;
+          s.selectedFeatureIds = s.selectedFeatureIds.filter((id) => id !== 8 && id !== 16);
         }
         return s;
       },

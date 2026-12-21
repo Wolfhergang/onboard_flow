@@ -28,8 +28,13 @@ describe('deriveSteps', () => {
   });
 
   it('adds optional steps from features and dedupes them', () => {
-    // #5 and #7 both add skills; #16 adds levels + competitions
-    expect(deriveSteps([5, 7, 16])).toEqual([...CORE_STEP_IDS, 'skills', 'levelsFactors', 'competitions']);
+    // #5 and #7 both add skills; #14 and #15 both add levels; #24 adds announcements
+    expect(deriveSteps([5, 7, 14, 15, 24])).toEqual([
+      ...CORE_STEP_IDS,
+      'skills',
+      'levelsFactors',
+      'announcements',
+    ]);
   });
 
   it('core-only features add nothing', () => {
@@ -43,8 +48,8 @@ describe('deriveSteps', () => {
 
 describe('droppedSteps', () => {
   it('drops only steps no remaining feature needs', () => {
-    expect(droppedSteps([14, 16], [14])).toEqual(['competitions']);
-    expect(droppedSteps([14, 16], [])).toEqual(['levelsFactors', 'competitions']);
+    expect(droppedSteps([14, 24], [14])).toEqual(['announcements']);
+    expect(droppedSteps([14, 24], [])).toEqual(['levelsFactors', 'announcements']);
     expect(droppedSteps([5, 7], [5])).toEqual([]);
   });
 });
@@ -52,13 +57,13 @@ describe('droppedSteps', () => {
 describe('dependencies', () => {
   it('blocks until prerequisites are complete', () => {
     const d = createInitialData();
-    d.selectedFeatureIds = [16];
-    expect(blockingSteps(d, 'competitions')).toEqual(['locations', 'jobTypes']);
-    expect(stepStatus(d, 'competitions')).toBe('blocked');
+    d.selectedFeatureIds = [24];
+    expect(blockingSteps(d, 'announcements')).toEqual(['locations', 'jobTypes']);
+    expect(stepStatus(d, 'announcements')).toBe('blocked');
     complete(d, 'locations');
-    expect(blockingSteps(d, 'competitions')).toEqual(['jobTypes']);
+    expect(blockingSteps(d, 'announcements')).toEqual(['jobTypes']);
     complete(d, 'jobTypes');
-    expect(stepStatus(d, 'competitions')).toBe('available');
+    expect(stepStatus(d, 'announcements')).toBe('available');
   });
 });
 
@@ -93,8 +98,8 @@ describe('status & access', () => {
 
   it('completion is refused while blocked or missing records', () => {
     const d = createInitialData();
-    d.selectedFeatureIds = [16];
-    expect(canCompleteStep(d, 'competitions').ok).toBe(false);
+    d.selectedFeatureIds = [24];
+    expect(canCompleteStep(d, 'announcements').ok).toBe(false);
     // Locations needs at least one record
     expect(canCompleteStep(d, 'locations')).toEqual({
       ok: false,
@@ -127,7 +132,7 @@ describe('status & access', () => {
   });
 
   it('suggested order puts every prerequisite before the step that needs it', () => {
-    const derived: StepId[] = ['competitions', 'skills', 'levelsFactors', 'locations', 'jobTypes', 'roles'];
+    const derived: StepId[] = ['announcements', 'skills', 'levelsFactors', 'locations', 'jobTypes', 'roles'];
     const order = suggestedOrder(derived);
     expect(order).toHaveLength(derived.length);
     for (const id of order)

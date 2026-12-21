@@ -70,8 +70,7 @@ interface UpsertStep {
 | `noteTaskTypes` | 9 | Note & task types | feature | none | `/api/v1/master/notetype`, `/api/v1/master/tasktype` |
 | `dailyReports` | 10 | Daily report templates | feature | locations, jobTypes | `/api/v1/dailyreport/report` |
 | `feedback` | 11 | 360 feedback questions | feature | locations | `/api/v1/master/feedback-question` |
-| `competitions` | 12a | Competitions | feature | locations, jobTypes | `/api/v1/competition/` |
-| `announcements` | 12b | Announcements | feature | locations, jobTypes | `/api/v1/notification/announcement` |
+| `announcements` | 12 | Announcements | feature | locations, jobTypes | `/api/v1/notification/announcement` |
 
 ### Features
 
@@ -85,14 +84,12 @@ interface UpsertStep {
 | 5 | Skill assessments | `skills` |
 | 6 | Multi-skill assessments | `skills` |
 | 7 | Skill quizzes | `skills` |
-| 8 | Skill reviews | `skills` |
 | 10 | Certificates | `certificateTypes` |
 | 11 | Certificate report | `certificateTypes` |
 | 12 | Tasks | `noteTaskTypes` |
 | 13 | Notes | `noteTaskTypes` |
 | 14 | Interactions & points | `levelsFactors` |
 | 15 | Levels | `levelsFactors` |
-| 16 | Competitions | `levelsFactors`, `competitions` |
 | 17 | Dashboards | `levelsFactors` |
 | 18 | Daily reports | `dailyReports` |
 | 19 | Skill assessment report | `skills` |
@@ -123,8 +120,8 @@ These matter when the tenant is configured from the stored data. The upsert endp
 - **A reference field holds either a `number` or a `string`:**
   - `number`: the platform id of a record the account already comes with (for example role `2`), or a global lookup id (country, weighted tier, question type).
   - `string`: the `temp_id` of a record created during onboarding. The record it points to may sit in another step. Resolve these after creating the records they point to; see the order below.
-- **Creation order that satisfies every reference:** locations → jobTypes → roles → skill categories → skills → skill photos, videos and quiz → levels → interaction factors → certificate types → note types → task types → reports → feedback questions → competitions → announcements. Locations can reference another location through `parent_location_id`.
-- **Files are metadata only.** File fields (`explanation`, `images`, `video`, `banner_image`) carry only the original file name; the files themselves are not uploaded yet. The backend engineer chooses how files are stored and tells the frontend engineer, who then changes the onboarder to match.
+- **Creation order that satisfies every reference:** locations → jobTypes → roles → skill categories → skills → skill photos, videos and quiz → levels → interaction factors → certificate types → note types → task types → reports → feedback questions → announcements. Locations can reference another location through `parent_location_id`.
+- **Files are metadata only.** File fields (`explanation`, `images`, `video`) carry only the original file name; the files themselves are not uploaded yet. The backend engineer chooses how files are stored and tells the frontend engineer, who then changes the onboarder to match.
 - **Records without a `temp_id`:** skill photos, videos and quiz questions point to their skill; daily report groups and questions are nested in their report.
 - **No deletes:** the onboarder has no delete action. A record only disappears when its whole step is dropped.
 
@@ -241,10 +238,6 @@ Groups and questions have no id of their own; they belong to their report.
 
 `temp_id`, `feedback_category` (`"Manager"` \| `"Location"`), `question`, `is_required`, `location_ids` (id[]; empty unless the category is `"Location"`), `sequence`.
 
-### Competitions: `/api/v1/competition/`
-
-`temp_id`, `name`, `start_date`, `end_date`, `description`, `banner_image` (file name or null), `location_id` (id[]), `job_type_id` (id[]), `assignees` (id[]: employees; always empty during onboarding, because no team members exist yet).
-
 ### Announcements: `/api/v1/notification/announcement`
 
 | Field | Type | Notes |
@@ -259,12 +252,12 @@ Groups and questions have no id of their own; they belong to their report.
 
 ## Example
 
-Feature 16 (Competitions) is selected. Steps 1–3 are completed, and this call was triggered by completing Job types. Roles and Levels have no onboarding records yet. A competition draft already references the new location and job type by `temp_id`.
+Features 15 (Levels) and 24 (Announcements) are selected. Steps 1–3 are completed, and this call was triggered by completing Job types. Roles and Levels have no onboarding records yet. An announcement draft already references the new location and job type by `temp_id`.
 
 ```json
 {
   "trigger": { "type": "step_completed", "stepId": "jobTypes", "completedById": 48213, "at": "2026-12-21T15:06:15.000Z" },
-  "selectedFeatureIds": [16],
+  "selectedFeatureIds": [15, 24],
   "steps": [
     {
       "stepId": "configurations", "number": "1", "title": "Configurations",
@@ -299,15 +292,16 @@ Feature 16 (Competitions) is selected. Steps 1–3 are completed, and this call 
     { "stepId": "roles", "number": "4", "title": "Roles", "status": "available", "completedAt": null, "completedById": null, "items": [] },
     { "stepId": "levelsFactors", "number": "7", "title": "Levels & interaction factors", "status": "available", "completedAt": null, "completedById": null, "items": [] },
     {
-      "stepId": "competitions", "number": "12a", "title": "Competitions",
+      "stepId": "announcements", "number": "12", "title": "Announcements",
       "status": "in_progress", "completedAt": null, "completedById": null,
       "items": [
         {
-          "resource": "/api/v1/competition/",
+          "resource": "/api/v1/notification/announcement",
           "body": {
-            "temp_id": "competitions-a1b2c3d4", "name": "January sales push",
-            "start_date": "2027-01-04", "end_date": "2027-01-31", "description": "Most positive notes wins.",
-            "banner_image": "banner.png", "location_id": ["locations-k3j9x2ab"], "job_type_id": ["jobTypes-p8q2m1zz"], "assignees": []
+            "temp_id": "announcements-a1b2c3d4", "name": "Holiday hours", "description": "<p>We close early on Dec 31.</p>",
+            "short_description": "We close early on Dec 31.", "email_notification": true, "push_notification": true, "sms_notification": false,
+            "start_date": "2027-01-04", "end_date": "2027-01-31",
+            "locations": ["locations-k3j9x2ab"], "job_types": ["jobTypes-p8q2m1zz"], "employees": []
           }
         }
       ]

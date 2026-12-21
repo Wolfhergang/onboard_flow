@@ -219,19 +219,6 @@ const dateRange = <T extends { startDate: string; endDate: string }>(v: T, ctx: 
     ctx.addIssue({ code: 'custom', path: ['endDate'], message: 'End date must be after the start date' });
 };
 
-export const competitionSchema = z
-  .object({
-    name: req(5, 160),
-    startDate: date,
-    endDate: date,
-    description: opt(1, 1000),
-    banner: fileMeta,
-    locationIds: reqIds,
-    jobTypeIds: z.array(z.string()),
-    employeeIds: reqIds,
-  })
-  .superRefine(dateRange);
-
 export const announcementSchema = z
   .object({
     name: req(5, 160),

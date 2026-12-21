@@ -117,12 +117,6 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       { id: 7, name: 'Skill quizzes', description: 'Quiz questions attached to skills.', steps: ['skills'] },
       {
-        id: 8,
-        name: 'Skill reviews',
-        description: 'Assign a skill review to a team member as a task.',
-        steps: ['skills'],
-      },
-      {
         id: 10,
         name: 'Certificates',
         description: 'Certificate types, assignment, review and expiry.',
@@ -152,12 +146,6 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         name: 'Levels',
         description: 'Levels team members progress through with points.',
         steps: ['levelsFactors'],
-      },
-      {
-        id: 16,
-        name: 'Competitions',
-        description: 'Competitions by location and job type.',
-        steps: ['levelsFactors', 'competitions'],
       },
       {
         id: 20,

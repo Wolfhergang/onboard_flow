@@ -19,7 +19,6 @@ Route prefixes below are the paths as each service sees them. Nginx adds `/api/v
 | 5 | **Skill assessments (training)** | Skills and skill categories. Assessing a team member, retests, sequencing, video and photo references | Master, Training | Master `/training`, `/trainingcategory`, `/master-training`, `/video-reference`, `/photo-reference`; Training `/training/training-employee`, `/training/sequence` | Skill Assessment, Profile |
 | 6 | **Multi-skill assessments (group activities & scenarios)** | Assess several people on several skills at once, with reusable saved scenarios | Training | `/training/group-activity`, `/training/addgroupactivity`, `/training/addscenario`, `/training/get-scenarios` | Skill Assessment |
 | 7 | **Skill quizzes** | Quiz questions, options and submissions attached to skills | Training | `/training/skillquiz` | Skill Assessment |
-| 8 | **Skill reviews** | Assign a skill review to a team member as a task | Training | `/task/` (assign) | Tasks (`Assign_Skill_Review`) |
 | 9 | **Configurable rating scale (grades)** | Per-tenant rating scale with N levels: grade list, resize, weighted tiers, impact multipliers | Master | `/grade`, `/gradelist`, `/weighted-tier`, `/impact-multiplier`, `/feedback-scale` | Master Management (`Rating_Scale_Management`) |
 | 10 | **Certificates** | Certificate types, add/assign/review/edit/delete certificates on employees, certificate history, expiry handling | Master, Training | Master `/certificatetype`; Training `/employee/certificate` | Profile, Master Management |
 | 11 | **Certificate report** | Certificate report list and export, plus a monthly digest email | Training | `/employee/certificate-report-list` | Certificate Report |
@@ -27,7 +26,6 @@ Route prefixes below are the paths as each service sees them. Nginx adds `/api/v
 | 13 | **Notes** | Note types, plus public and private notes on employees | Master, Training | Master `/notetype`; Training `/employee/note` | Profile, Master Management |
 | 14 | **Interactions & points** | Rate interactions using interaction factors and track pending interactions. Points calculation, adjustments, audit and history | Master, Training | Master `/interaction-factor`; Training `/employee/employee-interaction`, `/employee/pending-interactions`, `/employee/points` | Profile, Point History, Master Management |
 | 15 | **Levels** | Levels employees progress through, driven by points | Master | `/levels`, `/level` | Master Management |
-| 16 | **Competitions** | Create competitions by location and job type. Covers the dashboard and cards, history, and completion through a cron | Training | `/competition/` | Competitions |
 | 17 | **Dashboards** | Employee dashboard, manager dashboard, statistics | Training | `/employee/employee-dashboard`, `/employee/manager-dashboard`, `/employee/view-statistics` | Competitions (`View_Competition_Dashboard`) |
 | 18 | **Daily reports** | Build report templates with question groups, questions and options, and clone or inactivate them. Covers assigning templates to locations and job types, submitting reports, report history and the digest email | Training | `/dailyreport/report`, `/dailyreport/question` | Daily Report Configuration, Daily Report |
 | 19 | **Skill assessment report** | Assessment report list and Excel export | Training | `/training/trainingreport`, `/training/training-report-list` | Skill Assessment Report |
@@ -68,7 +66,6 @@ These are registered in each service's `config/cronjobs.js` and support the feat
 | `notificationCron` | Notifications (#25). Registered in 2 services |
 | `incidentAlertCron`, `incidentDraftReminderCron` | Incident reports (#23) |
 | `certificateCronFunction` | Certificates (#10) |
-| `competitionCompletionCron` | Competitions (#16) |
 | `cronCheckInFunction`, `checkoutCronFunction` | Check-in / check-out (#22) |
 | `cronFunctionDailyReport` | Daily reports (#18) |
 | `cronFunctionTask`, `cronTaskScheduledFunction` | Tasks (#12) |

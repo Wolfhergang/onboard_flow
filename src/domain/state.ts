@@ -99,7 +99,6 @@ export function createInitialData(): OnboardingData {
       ),
       reports: [],
       feedbackQuestions: [],
-      competitions: [],
       announcements: [],
     },
     config: { ...DEFAULT_ACCOUNT_CONFIG },

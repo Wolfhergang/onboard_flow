@@ -10,7 +10,6 @@ export type StepId =
   | 'noteTaskTypes'
   | 'dailyReports'
   | 'feedback'
-  | 'competitions'
   | 'announcements';
 
 export type EntityKey =
@@ -27,7 +26,6 @@ export type EntityKey =
   | 'taskTypes'
   | 'reports'
   | 'feedbackQuestions'
-  | 'competitions'
   | 'announcements';
 
 export interface FileMeta {
@@ -187,17 +185,6 @@ export interface FeedbackQuestionData {
   sequence: number;
 }
 
-export interface CompetitionData {
-  name: string;
-  startDate: string;
-  endDate: string;
-  description: string;
-  banner: FileMeta | null;
-  locationIds: string[];
-  jobTypeIds: string[];
-  employeeIds: string[];
-}
-
 export interface AnnouncementData {
   name: string;
   description: string;
@@ -225,7 +212,6 @@ export interface EntityDataMap {
   taskTypes: TaskTypeData;
   reports: ReportData;
   feedbackQuestions: FeedbackQuestionData;
-  competitions: CompetitionData;
   announcements: AnnouncementData;
 }
 

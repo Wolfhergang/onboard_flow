@@ -59,7 +59,7 @@ No backend is needed to run the prototype: all state stays in the browser's `loc
 - **Feature picker** (`/features`, admin only). Shows the feature groups from `docs/FEATURE_GROUPS.md`; each group expands into its features. Steps 1–4 are always required. Optional steps come from the mapping in `src/domain/catalog/features.ts`.
   - Removing a feature drops any step that no other selected feature needs, after a confirmation if that step has data.
   - A feature can't be removed if doing so would drop a step that is already completed.
-- **Steps** (`src/domain/catalog/steps.ts`). There are 13 steps: 1–11, plus 12a Competitions and 12b Announcements.
+- **Steps** (`src/domain/catalog/steps.ts`). There are 12 steps: 1–11, plus 12 Announcements.
   - Each step lists its hard prerequisites.
   - A step stays locked until all of its prerequisites are completed.
 - **Access.** The admin sees and edits every step.

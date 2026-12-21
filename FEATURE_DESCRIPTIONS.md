@@ -130,12 +130,6 @@ Feature numbers (#n) match the rows in [`docs/FEATURES.md`](docs/FEATURES.md). *
 - **Suggested:** Attach multiple-choice quizzes to skills so team members can show what they know before or alongside a hands-on assessment.
 - **Setup steps:** Skills
 
-### #8 Skill reviews
-
-- **Current:** Assign a skill review to a team member as a task.
-- **Suggested:** Ask a team member to review a skill by sending it to them as a task, so refreshers show up in their normal to-do list.
-- **Setup steps:** Skills
-
 ### #10 Certificates
 
 - **Current:** Certificate types, assignment, review and expiry.
@@ -166,12 +160,6 @@ Feature numbers (#n) match the rows in [`docs/FEATURES.md`](docs/FEATURES.md). *
 - **Current:** Levels team members progress through with points.
 - **Suggested:** Define levels, such as Bronze, Silver and Gold, that team members move up through as they earn points.
 - **Setup steps:** Levels & interaction factors
-
-### #16 Competitions
-
-- **Current:** Competitions by location and job type.
-- **Suggested:** Run time-limited points competitions between team members at chosen locations and job types, with a live leaderboard and automatic close at the end date.
-- **Setup steps:** Levels & interaction factors, Competitions
 
 ### #20 360 feedback
 

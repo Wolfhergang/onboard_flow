@@ -42,7 +42,6 @@ Defining skills, assessing people against them, and tracking certifications.
 - Skill assessments (#5)
 - Multi-skill assessments: group activities & scenarios (#6)
 - Skill quizzes (#7)
-- Skill reviews (#8)
 - Configurable rating scale (grades) (#9)
 - Certificates (#10)
 - Resources (#32). The permission exists, but no backend route uses it
@@ -53,7 +52,6 @@ Measuring, rewarding and motivating people.
 
 - Interactions & points (#14)
 - Levels (#15)
-- Competitions (#16)
 - 360 feedback: questions, collection, statistics and reports (#20)
 - Notes on employees (#13)
 
@@ -116,7 +114,7 @@ Tools the OneTeam360 team uses to run the platform across all tenants.
 | 5 | Skills & Learning | | | |
 | 6 | Skills & Learning | | 27 | Communication |
 | 7 | Skills & Learning | | 28 | Identity & Access |
-| 8 | Skills & Learning | | 29 | Workforce |
+| | | | 29 | Workforce |
 | 9 | Skills & Learning | | 30 | Account, Billing & Integrations |
 | 10 | Skills & Learning | | 31 | Account, Billing & Integrations |
 | 11 | Reporting & Analytics | | 32 | Skills & Learning |
@@ -124,7 +122,7 @@ Tools the OneTeam360 team uses to run the platform across all tenants.
 | 13 | Performance & Engagement | | 34 | Identity & Access |
 | 14 | Performance & Engagement | | 35 | Account, Billing & Integrations |
 | 15 | Performance & Engagement | | 36 | Platform Administration |
-| 16 | Performance & Engagement | | 37 | Platform Administration |
+| | | | 37 | Platform Administration |
 | 17 | Reporting & Analytics | | 38 | Platform Administration |
 | 18 | Operations | | 39 | Platform Administration |
 | 19 | Reporting & Analytics | | 40 | Platform Administration |

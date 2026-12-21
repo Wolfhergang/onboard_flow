@@ -297,22 +297,6 @@ export function buildStepRequests(data: OnboardingData, stepId: StepId): ApiRequ
           sequence: q.data.sequence,
         },
       }));
-    case 'competitions':
-      return created(r.competitions).map((c) => ({
-        method: 'POST',
-        path: '/api/v1/competition/',
-        body: {
-          temp_id: c.id,
-          name: c.data.name,
-          start_date: c.data.startDate,
-          end_date: c.data.endDate,
-          description: c.data.description,
-          banner_image: fileName(c.data.banner),
-          location_id: refs(c.data.locationIds),
-          job_type_id: refs(c.data.jobTypeIds),
-          assignees: refs(c.data.employeeIds),
-        },
-      }));
     case 'announcements':
       return created(r.announcements).map((a) => ({
         method: 'POST',

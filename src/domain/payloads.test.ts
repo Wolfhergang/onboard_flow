@@ -48,7 +48,7 @@ describe('payloads', () => {
 
   it('upsert payload holds every onboarding step by default, or only the steps asked for', () => {
     const d = createInitialData();
-    d.selectedFeatureIds = [16];
+    d.selectedFeatureIds = [15, 24];
     d.stepState.configurations = { completedAt: '2026-12-21T00:00:00.000Z', completedBy: 'user-admin' };
     const all = buildUpsertPayload(d, 'configurations');
     expect(all.trigger).toEqual({
@@ -63,7 +63,7 @@ describe('payloads', () => {
       'jobTypes',
       'roles',
       'levelsFactors',
-      'competitions',
+      'announcements',
     ]);
     expect(all.steps[0]).toMatchObject({
       status: 'completed',

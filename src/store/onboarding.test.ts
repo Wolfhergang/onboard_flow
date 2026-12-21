@@ -47,9 +47,9 @@ describe('onboarding store', () => {
 
   it('completing a step upserts all stored data and unblocks dependents; completion is final', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    s().setSelection([16]);
+    s().setSelection([15, 24]);
     s().addRecord('locations', loc);
-    expect(s().completeStep('competitions').ok).toBe(false);
+    expect(s().completeStep('announcements').ok).toBe(false);
     const res = s().completeStep('locations');
     expect(res.ok).toBe(true);
     // No endpoint configured in tests: the placeholder is logged, not sent.
@@ -68,7 +68,7 @@ describe('onboarding store', () => {
       'jobTypes',
       'roles',
       'levelsFactors',
-      'competitions',
+      'announcements',
     ]);
     expect(payload.steps.find((x) => x.stepId === 'locations')).toMatchObject({
       status: 'completed',
@@ -79,15 +79,15 @@ describe('onboarding store', () => {
     expect(s().completeStep('jobTypes').ok).toBe(false);
     s().addRecord('jobTypes', { name: 'Cashier', description: '', color: '#ff0000' });
     expect(s().completeStep('jobTypes').ok).toBe(true);
-    expect(s().completeStep('competitions').ok).toBe(true);
+    expect(s().completeStep('announcements').ok).toBe(true);
     log.mockRestore();
   });
 
   it('dropping a feature discards that step data, but never a completed step', () => {
-    s().setSelection([14, 16]);
-    s().addRecord('competitions', {} as never);
+    s().setSelection([14, 24]);
+    s().addRecord('announcements', {} as never);
     expect(s().setSelection([14]).ok).toBe(true);
-    expect(s().records.competitions).toHaveLength(0);
+    expect(s().records.announcements).toHaveLength(0);
     // levelsFactors keeps its seed when dropped
     s().completeStep('levelsFactors');
     expect(s().setSelection([]).ok).toBe(false);
