@@ -39,7 +39,10 @@ export function RichText({
                 document.execCommand(c.cmd);
                 onChange(ref.current?.innerHTML ?? '');
               }}
-              className={clsx('rounded px-2 py-0.5 text-sm text-gs-medium hover:bg-primary-soft', c.className)}
+              className={clsx(
+                'rounded px-2 py-0.5 text-sm text-gs-medium hover:bg-primary-soft',
+                c.className,
+              )}
             >
               {c.label}
             </button>
@@ -51,7 +54,10 @@ export function RichText({
         contentEditable={!disabled}
         suppressContentEditableWarning
         onInput={(e) => onChange((e.target as HTMLDivElement).innerHTML)}
-        className={clsx('rich-text min-h-28 px-3 py-2 text-sm focus:outline-none', disabled && 'bg-gs-bg text-gs-medium')}
+        className={clsx(
+          'rich-text min-h-28 px-3 py-2 text-sm focus:outline-none',
+          disabled && 'bg-gs-bg text-gs-medium',
+        )}
       />
     </div>
   );

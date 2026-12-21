@@ -20,7 +20,14 @@ export function DualListPicker({
   const available = options.filter((o) => !value.includes(String(o.value)) && match(o));
   const selected = options.filter((o) => value.includes(String(o.value)));
 
-  const pane = (title: string, list: Option[], action: (v: string) => void, actionAll: () => void, allLabel: string, sign: string) => (
+  const pane = (
+    title: string,
+    list: Option[],
+    action: (v: string) => void,
+    actionAll: () => void,
+    allLabel: string,
+    sign: string,
+  ) => (
     <div className="flex min-h-48 flex-col rounded-md border border-gs-lightest">
       <div className="flex items-center justify-between border-b border-gs-lightest bg-gs-bg px-3 py-2 text-xs font-semibold text-gs-medium uppercase">
         <span>
@@ -61,8 +68,22 @@ export function DualListPicker({
         className="mb-2 h-9 w-full rounded-md border border-gs-light px-3 text-sm focus:border-primary focus:outline-none"
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {pane('Available', available, (v) => onChange([...value, v]), () => onChange([...value, ...available.map((o) => String(o.value))]), 'Add all', '+')}
-        {pane('Selected', selected, (v) => onChange(value.filter((x) => x !== v)), () => onChange([]), 'Remove all', '−')}
+        {pane(
+          'Available',
+          available,
+          (v) => onChange([...value, v]),
+          () => onChange([...value, ...available.map((o) => String(o.value))]),
+          'Add all',
+          '+',
+        )}
+        {pane(
+          'Selected',
+          selected,
+          (v) => onChange(value.filter((x) => x !== v)),
+          () => onChange([]),
+          'Remove all',
+          '−',
+        )}
       </div>
     </div>
   );

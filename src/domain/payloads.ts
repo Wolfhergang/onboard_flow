@@ -40,7 +40,11 @@ export interface UpsertPayload {
  * Builds the upsert payload from the stored onboarding data.
  * `stepIds` defaults to every step in this onboarding (core + feature steps); pass a subset to send fragments.
  */
-export function buildUpsertPayload(data: OnboardingData, triggerStepId: StepId, stepIds?: StepId[]): UpsertPayload {
+export function buildUpsertPayload(
+  data: OnboardingData,
+  triggerStepId: StepId,
+  stepIds?: StepId[],
+): UpsertPayload {
   const platformId = (userId?: string) => data.users.find((u) => u.id === userId)?.platformId ?? null;
   const ids = stepIds ?? deriveSteps(data.selectedFeatureIds);
   const st = data.stepState[triggerStepId];
@@ -137,7 +141,12 @@ export function buildStepRequests(data: OnboardingData, stepId: StepId): ApiRequ
         ...created(r.skillCategories).map<ApiRequest>((c) => ({
           method: 'POST',
           path: '/api/v1/master/trainingcategory',
-          body: { temp_id: c.id, name: c.data.name, weighted_tier_id: c.data.weightedTierId, description: c.data.description },
+          body: {
+            temp_id: c.id,
+            name: c.data.name,
+            weighted_tier_id: c.data.weightedTierId,
+            description: c.data.description,
+          },
         })),
         ...created(r.skills).flatMap<ApiRequest>((s) => [
           {
@@ -155,7 +164,13 @@ export function buildStepRequests(data: OnboardingData, stepId: StepId): ApiRequ
           ...s.data.photos.map<ApiRequest>((p, i) => ({
             method: 'POST',
             path: '/api/v1/master/photo-reference',
-            body: { training_id: s.id, title: p.title, description: p.description, images: fileName(p.file), sequence: i + 1 },
+            body: {
+              training_id: s.id,
+              title: p.title,
+              description: p.description,
+              images: fileName(p.file),
+              sequence: i + 1,
+            },
           })),
           ...s.data.videos.map<ApiRequest>((v, i) => ({
             method: 'POST',
@@ -180,7 +195,11 @@ export function buildStepRequests(data: OnboardingData, stepId: StepId): ApiRequ
               is_required: q.isRequired,
               correct_answer: q.options[q.correctAnswer],
               description: q.description,
-              question_options: q.options.map((o, i) => ({ option: o, sequence: i + 1, isCorrectAnswer: i === q.correctAnswer })),
+              question_options: q.options.map((o, i) => ({
+                option: o,
+                sequence: i + 1,
+                isCorrectAnswer: i === q.correctAnswer,
+              })),
             },
           })),
         ]),
@@ -302,7 +321,11 @@ export function buildStepRequests(data: OnboardingData, stepId: StepId): ApiRequ
           temp_id: a.id,
           name: a.data.name,
           description: a.data.description,
-          short_description: a.data.description.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160),
+          short_description: a.data.description
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, 160),
           email_notification: a.data.emailNoti,
           push_notification: a.data.pushNoti,
           sms_notification: a.data.smsNoti,
@@ -312,12 +335,6 @@ export function buildStepRequests(data: OnboardingData, stepId: StepId): ApiRequ
           job_types: refs(a.data.jobTypeIds),
           employees: refs(a.data.employeeIds),
         },
-      }));
-    case 'automations':
-      return created(r.automations).map((a) => ({
-        method: 'POST',
-        path: '/api/v1/notification/automate/add',
-        body: automationBody(a.data),
       }));
   }
 }
@@ -334,70 +351,4 @@ function questionBody(q: OnboardingData['records']['reports'][number]['data']['q
     dynamic_remark: q.dynamicRemark,
     dynamic_allow_multiple: q.dynamicAllowMultiple,
   };
-}
-
-function automationBody(a: OnboardingData['records']['automations'][number]['data']) {
-  const body: Record<string, unknown> = {
-    name: a.name,
-    eventCode: a.eventCode,
-    actionCode: a.actionCode,
-    recipientCode: a.recipientCode,
-    status: 'Active',
-  };
-  if (a.refiner1) body.refiner1 = a.refiner1;
-  if (a.refiner2) body.refiner2 = refId(a.refiner2);
-  if (a.workAnniversaryYear) body.workAnniversaryYear = Number(a.workAnniversaryYear);
-  switch (a.actionCode) {
-    case 1:
-      if (a.taskKind === 2)
-        Object.assign(body, {
-          skillReviewTrainingId: refId(a.skillReviewTrainingId),
-          skillReviewDescription: a.skillReviewDescription,
-          skillReviewDueDateNumberOfDays: Number(a.dueNumber),
-          skillReviewDueDateTypeOfDate: a.dueUnit,
-        });
-      else
-        Object.assign(body, {
-          taskTitle: a.taskTitle,
-          taskDescription: a.taskDescription,
-          taskTypeId: refId(a.taskTypeId),
-          taskIsGroup: a.taskIsGroup,
-          taskIsPrivate: a.taskIsPrivate,
-          taskDueDateNumberOfDays: Number(a.dueNumber),
-          taskDueDateTypeOfDate: a.dueUnit,
-        });
-      break;
-    case 2:
-      Object.assign(body, { emailSubject: a.emailSubject, emailBody: a.emailBody });
-      break;
-    case 3:
-      Object.assign(body, { smsText: a.smsText });
-      break;
-    case 4:
-      Object.assign(body, { pushTitle: a.pushTitle, pushText: a.pushText });
-      break;
-    case 5:
-      Object.assign(body, {
-        announcementTitle: a.announcementTitle,
-        announcementText: a.announcementText,
-        announcementEmail: a.announcementEmail,
-        announcementPush: a.announcementPush,
-        announcementSms: a.announcementSms,
-        announcementEndDateNumberOfDays: Number(a.dueNumber),
-        announcementEndDateTypeOfDate: a.dueUnit,
-      });
-      break;
-    case 6:
-      Object.assign(body, { assignPointsQuantity: Number(a.assignPointsQuantity), assignPointsReason: a.assignPointsReason });
-      break;
-  }
-  if (a.recipientCode === 3) body.recipientPhoneNumber = a.recipientPhoneNumber;
-  if (a.recipientCode === 6) body.recipientEmail = a.recipientEmail;
-  if (a.recipientCode === 5) body.recipientSelectedUsers = refs(a.recipientSelectedUsers);
-  if (a.recipientCode === 4)
-    body.recipientLocationsJobTypes = a.recipientLocationsJobTypes.map((x) => ({
-      location_id: refId(x.locationId),
-      job_type_id: refId(x.jobTypeId),
-    }));
-  return body;
 }

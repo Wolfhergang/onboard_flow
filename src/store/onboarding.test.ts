@@ -13,7 +13,17 @@ vi.stubGlobal('localStorage', {
 const { useOnboarding } = await import('./onboarding');
 const s = () => useOnboarding.getState();
 
-const loc: LocationData = { name: 'Downtown', parentLocationId: '', description: '', address1: '', address2: '', countryId: 1, stateId: 11, cityId: 111, zip: '90001' };
+const loc: LocationData = {
+  name: 'Downtown',
+  parentLocationId: '',
+  description: '',
+  address1: '',
+  address2: '',
+  countryId: 1,
+  stateId: 11,
+  cityId: 111,
+  zip: '90001',
+};
 
 beforeEach(() => s().resetDemo());
 
@@ -46,9 +56,20 @@ describe('onboarding store', () => {
     expect(res.ok && (await res.sync)).toEqual({ ok: true, sent: false });
     const [, logged] = log.mock.calls.find((c) => c[0] === '[onboarding] upsert')!;
     const { payload } = logged as { payload: UpsertPayload };
-    expect(payload.trigger).toMatchObject({ type: 'step_completed', stepId: 'locations', completedById: 48213 });
+    expect(payload.trigger).toMatchObject({
+      type: 'step_completed',
+      stepId: 'locations',
+      completedById: 48213,
+    });
     // Every step of the onboarding is included, not just the completed one.
-    expect(payload.steps.map((x) => x.stepId)).toEqual(['configurations', 'locations', 'jobTypes', 'roles', 'levelsFactors', 'competitions']);
+    expect(payload.steps.map((x) => x.stepId)).toEqual([
+      'configurations',
+      'locations',
+      'jobTypes',
+      'roles',
+      'levelsFactors',
+      'competitions',
+    ]);
     expect(payload.steps.find((x) => x.stepId === 'locations')).toMatchObject({
       status: 'completed',
       completedById: 48213,

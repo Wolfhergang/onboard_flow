@@ -6,7 +6,7 @@ import { IconButton } from './Button';
 
 const modalStack: object[] = [];
 
-const WIDTHS ={ sm: 'max-w-md', md: 'max-w-2xl', lg: 'max-w-4xl', xl: 'max-w-6xl' };
+const WIDTHS = { sm: 'max-w-md', md: 'max-w-2xl', lg: 'max-w-4xl', xl: 'max-w-6xl' };
 
 export function Modal({
   open,
@@ -44,14 +44,19 @@ export function Modal({
       <div
         role="dialog"
         aria-modal
-        className={clsx('relative flex max-h-[calc(100vh-4rem)] w-full flex-col rounded-lg bg-white shadow-xl', WIDTHS[size])}
+        className={clsx(
+          'relative flex max-h-[calc(100vh-4rem)] w-full flex-col rounded-lg bg-white shadow-xl',
+          WIDTHS[size],
+        )}
       >
         <div className="flex items-center justify-between border-b border-gs-lightest px-6 py-4">
           <h2 className="text-lg font-semibold text-secondary">{title}</h2>
           <IconButton icon="x" label="Close" onClick={onClose} />
         </div>
         <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-gs-lightest px-6 py-4">{footer}</div>}
+        {footer && (
+          <div className="flex justify-end gap-2 border-t border-gs-lightest px-6 py-4">{footer}</div>
+        )}
       </div>
     </div>,
     document.body,

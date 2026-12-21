@@ -31,7 +31,14 @@ export function LevelsFactorsStep() {
         rows={sorted}
         defaults={(): LevelData => {
           const n = nextLevelStart(levels);
-          return { level: n.level, name: `Level ${n.level}`, description: '', pointRangeFrom: n.from, pointRangeTo: n.from + 49, range: 50 };
+          return {
+            level: n.level,
+            name: `Level ${n.level}`,
+            description: '',
+            pointRangeFrom: n.from,
+            pointRangeTo: n.from + 49,
+            range: 50,
+          };
         }}
         validate={uniqueName((d: LevelData) => d.name)}
         beforeSave={(d) => ({ ...d, pointRangeTo: d.pointRangeFrom + d.range - 1 })}
@@ -51,7 +58,9 @@ export function LevelsFactorsStep() {
               return (
                 <>
                   {!isLast && !p.readOnly && (
-                    <Alert tone="info">Only the last level's points range can change, so ranges never overlap.</Alert>
+                    <Alert tone="info">
+                      Only the last level's points range can change, so ranges never overlap.
+                    </Alert>
                   )}
                   <FormGrid>
                     <TextField name="name" label="Name" required maxLength={25} />
@@ -78,25 +87,47 @@ export function LevelsFactorsStep() {
         title="Interaction factors"
         singular="Interaction factor"
         description="What managers rate when they log an interaction with a team member."
-        defaults={(): InteractionFactorData => ({ name: '', description: '', jobTypeIds: [], weightedTierId: '' as unknown as number })}
+        defaults={(): InteractionFactorData => ({
+          name: '',
+          description: '',
+          jobTypeIds: [],
+          weightedTierId: '' as unknown as number,
+        })}
         validate={uniqueName((d: InteractionFactorData) => d.name)}
         columns={[
           { key: 'n', header: 'Name', render: (r) => <span className="font-medium">{r.data.name}</span> },
           { key: 'd', header: 'Description', render: (r) => r.data.description || '—' },
-          { key: 't', header: 'Level of importance', render: (r) => WEIGHTED_TIERS.find((t) => t.id === r.data.weightedTierId)?.name },
+          {
+            key: 't',
+            header: 'Level of importance',
+            render: (r) => WEIGHTED_TIERS.find((t) => t.id === r.data.weightedTierId)?.name,
+          },
           {
             key: 'j',
             header: 'Job types',
             render: (r) =>
-              r.data.jobTypeIds.length ? r.data.jobTypeIds.map((id) => jobTypeOptions.find((o) => o.value === id)?.label).join(', ') : 'All',
+              r.data.jobTypeIds.length
+                ? r.data.jobTypeIds.map((id) => jobTypeOptions.find((o) => o.value === id)?.label).join(', ')
+                : 'All',
           },
         ]}
         renderForm={({ recordId: _r, ...p }) => (
           <EntityForm<InteractionFactorData> schema={interactionFactorSchema} {...p}>
             <TextField name="name" label="Name" required maxLength={55} />
             <TextField name="description" label="Description" maxLength={155} />
-            <MultiSelectField name="jobTypeIds" label="Job types" options={jobTypeOptions} placeholder="All job types" />
-            <SelectField name="weightedTierId" label="Level of importance" required numeric options={tierOptions} />
+            <MultiSelectField
+              name="jobTypeIds"
+              label="Job types"
+              options={jobTypeOptions}
+              placeholder="All job types"
+            />
+            <SelectField
+              name="weightedTierId"
+              label="Level of importance"
+              required
+              numeric
+              options={tierOptions}
+            />
           </EntityForm>
         )}
       />

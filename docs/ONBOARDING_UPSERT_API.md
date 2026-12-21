@@ -48,7 +48,7 @@ interface UpsertStep {
 ```
 
 - **`steps`:** the onboarder currently sends every step of this onboarding, meaning the 4 core steps plus the steps the selected features need, in catalog order. A step with nothing to send has `items: []`.
-- **`resource`:** the existing platform route the record maps to, for example `/api/v1/master/locations`. When the tenant is configured, it says which table and service the record goes to. `body` uses the same field names that route already accepts (snake_case, except automations).
+- **`resource`:** the existing platform route the record maps to, for example `/api/v1/master/locations`. When the tenant is configured, it says which table and service the record goes to. `body` uses the same field names that route already accepts (snake_case).
 - **`status`:**
   - `blocked`: the step's prerequisites are not completed.
   - `available`: the step is not blocked and has no data yet.
@@ -72,7 +72,6 @@ interface UpsertStep {
 | `feedback` | 11 | 360 feedback questions | feature | locations | `/api/v1/master/feedback-question` |
 | `competitions` | 12a | Competitions | feature | locations, jobTypes | `/api/v1/competition/` |
 | `announcements` | 12b | Announcements | feature | locations, jobTypes | `/api/v1/notification/announcement` |
-| `automations` | 12c | Automations | feature | none | `/api/v1/notification/automate/add` |
 
 ### Features
 
@@ -101,7 +100,6 @@ interface UpsertStep {
 | 22 | Check-in / check-out | none |
 | 24 | Announcements | `announcements` |
 | 25 | Notifications | none |
-| 26 | Automations | `automations` |
 | 28 | Roles & permissions | none |
 | 29 | System management | none |
 | 31 | Company account & configuration | none |
@@ -125,9 +123,9 @@ These matter when the tenant is configured from the stored data. The upsert endp
 - **A reference field holds either a `number` or a `string`:**
   - `number`: the platform id of a record the account already comes with (for example role `2`), or a global lookup id (country, weighted tier, question type).
   - `string`: the `temp_id` of a record created during onboarding. The record it points to may sit in another step. Resolve these after creating the records they point to; see the order below.
-- **Creation order that satisfies every reference:** locations → jobTypes → roles → skill categories → skills → skill photos, videos and quiz → levels → interaction factors → certificate types → note types → task types → reports → feedback questions → competitions → announcements → automations. Locations can reference another location through `parent_location_id`.
+- **Creation order that satisfies every reference:** locations → jobTypes → roles → skill categories → skills → skill photos, videos and quiz → levels → interaction factors → certificate types → note types → task types → reports → feedback questions → competitions → announcements. Locations can reference another location through `parent_location_id`.
 - **Files are metadata only.** File fields (`explanation`, `images`, `video`, `banner_image`) carry only the original file name; the files themselves are not uploaded yet. The backend engineer chooses how files are stored and tells the frontend engineer, who then changes the onboarder to match.
-- **Records without a `temp_id`:** skill photos, videos and quiz questions point to their skill; daily report groups and questions are nested in their report; automations have no id at all.
+- **Records without a `temp_id`:** skill photos, videos and quiz questions point to their skill; daily report groups and questions are nested in their report.
 - **No deletes:** the onboarder has no delete action. A record only disappears when its whole step is dropped.
 
 ## Bodies per resource
@@ -258,45 +256,6 @@ Groups and questions have no id of their own; they belong to their report.
 | `email_notification`, `push_notification`, `sms_notification` | boolean | |
 | `start_date`, `end_date` | string | |
 | `locations`, `job_types`, `employees` | id[] | `employees` is empty during onboarding |
-
-### Automations: `/api/v1/notification/automate/add`
-
-camelCase body, as the platform route takes it. **No `temp_id`.**
-
-Always present: `name`, `eventCode`, `actionCode`, `recipientCode`, `status` (`"Active"`).
-
-- **`eventCode`:** 1 Birthday, 2 User levels up, 3 Competition ends, 4 Work anniversary, 5 New user activated, 6 Task changes, 7 New note created.
-- **`actionCode`:** 1 Create task, 2 Email, 3 SMS, 4 Push, 5 Announcement, 6 Assign points.
-- **`recipientCode`:** 1 Contextual user, 2 All active users, 3 Custom phone, 4 Users matching location/job type, 5 Specific users, 6 Custom email.
-
-Fields that depend on the event:
-
-- `refiner1` (string), when the event has one. For a competition end it is the winner (1 All, 2 1st, 3 2nd, 4 3rd). For a work anniversary it is the year (1–4, or 5 = custom). For a task change it is the status (1 Completed, 2 Edited, 3 Created).
-- `refiner2` (id), the level, task type or note type, depending on the event.
-- `workAnniversaryYear` (number), when the custom year is chosen.
-
-Fields that depend on the action:
-
-| `actionCode` | Fields |
-|---|---|
-| 1, task | `taskTitle`, `taskDescription`, `taskTypeId` (id), `taskIsGroup`, `taskIsPrivate`, `taskDueDateNumberOfDays`, `taskDueDateTypeOfDate` |
-| 1, skill review | `skillReviewTrainingId` (id, skill), `skillReviewDescription`, `skillReviewDueDateNumberOfDays`, `skillReviewDueDateTypeOfDate` |
-| 2 | `emailSubject`, `emailBody` |
-| 3 | `smsText` |
-| 4 | `pushTitle`, `pushText` |
-| 5 | `announcementTitle`, `announcementText`, `announcementEmail`, `announcementPush`, `announcementSms`, `announcementEndDateNumberOfDays`, `announcementEndDateTypeOfDate` |
-| 6 | `assignPointsQuantity`, `assignPointsReason` |
-
-`*TypeOfDate` fields: 1 day(s), 2 week(s), 3 month(s).
-
-Fields that depend on the recipient:
-
-| `recipientCode` | Extra field |
-|---|---|
-| 3 | `recipientPhoneNumber` |
-| 4 | `recipientLocationsJobTypes: { location_id, job_type_id }[]` |
-| 5 | `recipientSelectedUsers` (id[]) |
-| 6 | `recipientEmail` |
 
 ## Example
 

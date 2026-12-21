@@ -20,9 +20,7 @@ const configureUrl = env(import.meta.env.VITE_ONBOARDING_CONFIGURE_URL);
 const platformUrl = env(import.meta.env.VITE_OT360_URL);
 
 export type ConfigureResult =
-  | { ok: true; sent: false }
-  | { ok: true; sent: true; redirectUrl: string }
-  | { ok: false; error: string };
+  { ok: true; sent: false } | { ok: true; sent: true; redirectUrl: string } | { ok: false; error: string };
 
 /** Platform URL carrying the session token, for session transfer. */
 export function platformRedirectUrl(base: string, sessionToken: string): string {
@@ -36,13 +34,18 @@ export async function requestPlatformConfiguration(): Promise<ConfigureResult> {
   const url = configureUrl ?? CONFIGURE_PLACEHOLDER_PATH;
   console.log('[onboarding] configure platform', { url, sent: Boolean(configureUrl) });
   if (!configureUrl) return { ok: true, sent: false };
-  if (!platformUrl) return { ok: false, error: 'VITE_OT360_URL is not set, so there is nowhere to redirect to.' };
+  if (!platformUrl)
+    return { ok: false, error: 'VITE_OT360_URL is not set, so there is nowhere to redirect to.' };
 
   try {
     const res = await fetch(configureUrl, { method: 'POST' });
     if (!res.ok) return { ok: false, error: `Configure platform failed (${res.status} ${res.statusText}).` };
-    const body = (await res.json().catch(() => null)) as { received?: unknown; sessionToken?: unknown } | null;
-    if (body?.received !== true) return { ok: false, error: 'Configure platform: the request was not acknowledged.' };
+    const body = (await res.json().catch(() => null)) as {
+      received?: unknown;
+      sessionToken?: unknown;
+    } | null;
+    if (body?.received !== true)
+      return { ok: false, error: 'Configure platform: the request was not acknowledged.' };
     if (typeof body.sessionToken !== 'string' || !body.sessionToken)
       return { ok: false, error: 'Configure platform: no session token in the response.' };
     return { ok: true, sent: true, redirectUrl: platformRedirectUrl(platformUrl, body.sessionToken) };

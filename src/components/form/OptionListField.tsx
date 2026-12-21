@@ -32,7 +32,9 @@ export function OptionListField({
       render={({ field, fieldState }) => {
         const options: string[] = field.value ?? [];
         const items = options.map((o, i) => ({ id: `${i}:${o}`, o, i }));
-        const err = fieldState.error?.message ?? (Array.isArray(fieldState.error) ? 'Each option needs 2+ characters' : undefined);
+        const err =
+          fieldState.error?.message ??
+          (Array.isArray(fieldState.error) ? 'Each option needs 2+ characters' : undefined);
         const add = () => {
           const v = draft.trim();
           if (v.length < 2 || options.includes(v) || (max && options.length >= max)) return;
@@ -40,7 +42,12 @@ export function OptionListField({
           setDraft('');
         };
         return (
-          <FormField label={label} required error={err} hint={`${min}${max ? `–${max}` : '+'} options, drag to reorder`}>
+          <FormField
+            label={label}
+            required
+            error={err}
+            hint={`${min}${max ? `–${max}` : '+'} options, drag to reorder`}
+          >
             {!readOnly && (
               <div className="flex gap-2">
                 <Input
@@ -55,7 +62,12 @@ export function OptionListField({
                   }}
                   placeholder="Type an option and press Enter"
                 />
-                <Button variant="outline" icon="plus" onClick={add} disabled={draft.trim().length < 2 || (!!max && options.length >= max)}>
+                <Button
+                  variant="outline"
+                  icon="plus"
+                  onClick={add}
+                  disabled={draft.trim().length < 2 || (!!max && options.length >= max)}
+                >
                   Add
                 </Button>
               </div>
@@ -71,7 +83,11 @@ export function OptionListField({
                     <span className="flex-1">{x.o}</span>
                     {renderAside?.(x.i)}
                     {!readOnly && (
-                      <IconButton icon="x" label="Remove option" onClick={() => field.onChange(options.filter((_, j) => j !== x.i))} />
+                      <IconButton
+                        icon="x"
+                        label="Remove option"
+                        onClick={() => field.onChange(options.filter((_, j) => j !== x.i))}
+                      />
                     )}
                   </div>
                 )}

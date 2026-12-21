@@ -48,17 +48,54 @@ export const GEO = [
     id: 1,
     name: 'United States',
     states: [
-      { id: 11, name: 'California', cities: [{ id: 111, name: 'Los Angeles' }, { id: 112, name: 'San Diego' }, { id: 113, name: 'San Francisco' }] },
-      { id: 12, name: 'Texas', cities: [{ id: 121, name: 'Austin' }, { id: 122, name: 'Dallas' }, { id: 123, name: 'Houston' }] },
-      { id: 13, name: 'New York', cities: [{ id: 131, name: 'New York City' }, { id: 132, name: 'Buffalo' }] },
-      { id: 14, name: 'Florida', cities: [{ id: 141, name: 'Miami' }, { id: 142, name: 'Orlando' }] },
+      {
+        id: 11,
+        name: 'California',
+        cities: [
+          { id: 111, name: 'Los Angeles' },
+          { id: 112, name: 'San Diego' },
+          { id: 113, name: 'San Francisco' },
+        ],
+      },
+      {
+        id: 12,
+        name: 'Texas',
+        cities: [
+          { id: 121, name: 'Austin' },
+          { id: 122, name: 'Dallas' },
+          { id: 123, name: 'Houston' },
+        ],
+      },
+      {
+        id: 13,
+        name: 'New York',
+        cities: [
+          { id: 131, name: 'New York City' },
+          { id: 132, name: 'Buffalo' },
+        ],
+      },
+      {
+        id: 14,
+        name: 'Florida',
+        cities: [
+          { id: 141, name: 'Miami' },
+          { id: 142, name: 'Orlando' },
+        ],
+      },
     ],
   },
   {
     id: 2,
     name: 'Mexico',
     states: [
-      { id: 21, name: 'Jalisco', cities: [{ id: 211, name: 'Guadalajara' }, { id: 212, name: 'Puerto Vallarta' }] },
+      {
+        id: 21,
+        name: 'Jalisco',
+        cities: [
+          { id: 211, name: 'Guadalajara' },
+          { id: 212, name: 'Puerto Vallarta' },
+        ],
+      },
       { id: 22, name: 'Nuevo León', cities: [{ id: 221, name: 'Monterrey' }] },
       { id: 23, name: 'Ciudad de México', cities: [{ id: 231, name: 'Ciudad de México' }] },
     ],
@@ -67,7 +104,14 @@ export const GEO = [
     id: 3,
     name: 'Canada',
     states: [
-      { id: 31, name: 'Ontario', cities: [{ id: 311, name: 'Toronto' }, { id: 312, name: 'Ottawa' }] },
+      {
+        id: 31,
+        name: 'Ontario',
+        cities: [
+          { id: 311, name: 'Toronto' },
+          { id: 312, name: 'Ottawa' },
+        ],
+      },
       { id: 32, name: 'British Columbia', cities: [{ id: 321, name: 'Vancouver' }] },
     ],
   },
@@ -77,7 +121,13 @@ export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
 
 export const DATE_FORMATS = ['DD/MM/YYYY', 'DD/MM/YY', 'MM/DD/YYYY', 'MM/DD/YY'];
 
-export const EXTRA_POINT_THRESHOLDS = ['Best - 100', 'Better - 80', 'Very Good - 60', 'Good - 40', 'Poor - 20'];
+export const EXTRA_POINT_THRESHOLDS = [
+  'Best - 100',
+  'Better - 80',
+  'Very Good - 60',
+  'Good - 40',
+  'Poor - 20',
+];
 
 export const PENDING_INTERACTION_PERIODS = [1, 3, 7, 14, 30];
 

@@ -33,7 +33,11 @@ export function LocationsStep() {
       validate={uniqueName((d: LocationData) => d.name)}
       columns={[
         { key: 'name', header: 'Name', render: (r) => <span className="font-medium">{r.data.name}</span> },
-        { key: 'parent', header: 'Parent', render: (r) => (r.data.parentLocationId ? nameOf(r.data.parentLocationId) : '—') },
+        {
+          key: 'parent',
+          header: 'Parent',
+          render: (r) => (r.data.parentLocationId ? nameOf(r.data.parentLocationId) : '—'),
+        },
         {
           key: 'place',
           header: 'City',

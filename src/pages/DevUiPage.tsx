@@ -122,7 +122,14 @@ export function DevUiPage() {
             </div>
             <Checkbox label="Checkbox" />
             <Switch checked={sw} onChange={setSw} label="Switch" description="With description" />
-            <RadioGroup value={radio} onChange={setRadio} options={[{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }]} />
+            <RadioGroup
+              value={radio}
+              onChange={setRadio}
+              options={[
+                { value: 'a', label: 'Option A' },
+                { value: 'b', label: 'Option B' },
+              ]}
+            />
             <ColorInput value={color} onChange={setColor} />
             <FileInput value={file} onChange={setFile} />
           </div>
@@ -130,7 +137,14 @@ export function DevUiPage() {
         <Card>
           <CardHeader title="Structure" />
           <div className="flex flex-col gap-4 p-5">
-            <Tabs value={tab} onChange={setTab} tabs={[{ value: 'one', label: 'Tab one' }, { value: 'two', label: 'Tab two' }]} />
+            <Tabs
+              value={tab}
+              onChange={setTab}
+              tabs={[
+                { value: 'one', label: 'Tab one' },
+                { value: 'two', label: 'Tab two' },
+              ]}
+            />
             <Accordion title="Accordion" aside={<Badge>3</Badge>}>
               Content
             </Accordion>
@@ -145,13 +159,24 @@ export function DevUiPage() {
         <Card>
           <CardHeader title="Composite" />
           <div className="flex flex-col gap-4 p-5">
-            <SortableList items={list} getId={(x) => x.value} onReorder={setList} renderItem={(x) => <span className="text-sm">{x.label}</span>} />
+            <SortableList
+              items={list}
+              getId={(x) => x.value}
+              onReorder={setList}
+              renderItem={(x) => <span className="text-sm">{x.label}</span>}
+            />
             <DualListPicker options={OPTS} value={dual} onChange={setDual} />
             <RichText value={html} onChange={setHtml} />
           </div>
         </Card>
       </div>
-      <ConfirmDialog open={confirm} title="Are you sure?" message="This is a confirm dialog." onCancel={() => setConfirm(false)} onConfirm={() => setConfirm(false)} />
+      <ConfirmDialog
+        open={confirm}
+        title="Are you sure?"
+        message="This is a confirm dialog."
+        onCancel={() => setConfirm(false)}
+        onConfirm={() => setConfirm(false)}
+      />
     </>
   );
 }

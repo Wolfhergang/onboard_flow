@@ -1,7 +1,6 @@
 import type { ComponentType } from 'react';
 import type { StepId } from '@/domain/types';
 import { AnnouncementsStep } from './modules/AnnouncementsStep';
-import { AutomationsStep } from './modules/AutomationsStep';
 import { CertificateTypesStep } from './modules/CertificateTypesStep';
 import { CompetitionsStep } from './modules/CompetitionsStep';
 import { ConfigurationsStep } from './modules/ConfigurationsStep';
@@ -29,5 +28,4 @@ export const STEP_MODULES: Record<StepId, ComponentType> = {
   feedback: FeedbackStep,
   competitions: CompetitionsStep,
   announcements: AnnouncementsStep,
-  automations: AutomationsStep,
 };

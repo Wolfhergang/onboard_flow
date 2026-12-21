@@ -5,7 +5,10 @@ import { Icon } from './Icon';
 export function Toaster() {
   const { toasts, dismiss } = useToasts();
   return (
-    <div className="pointer-events-none fixed right-4 bottom-4 z-[60] flex w-80 flex-col gap-2" aria-live="polite">
+    <div
+      className="pointer-events-none fixed right-4 bottom-4 z-[60] flex w-80 flex-col gap-2"
+      aria-live="polite"
+    >
       {toasts.map((t) => (
         <div
           key={t.id}
@@ -26,7 +29,12 @@ export function Toaster() {
             )}
           />
           <span className="flex-1">{t.message}</span>
-          <button type="button" onClick={() => dismiss(t.id)} className="text-gs-component hover:text-gs-dark" aria-label="Dismiss">
+          <button
+            type="button"
+            onClick={() => dismiss(t.id)}
+            className="text-gs-component hover:text-gs-dark"
+            aria-label="Dismiss"
+          >
             <Icon name="x" />
           </button>
         </div>

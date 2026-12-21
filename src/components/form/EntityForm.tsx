@@ -1,6 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ReactNode } from 'react';
-import { FormProvider, useForm, type DefaultValues, type FieldValues, type UseFormReturn } from 'react-hook-form';
+import {
+  FormProvider,
+  useForm,
+  type DefaultValues,
+  type FieldValues,
+  type UseFormReturn,
+} from 'react-hook-form';
 import type { z } from 'zod';
 import { Button } from '@/components/ui';
 import { toast } from '@/store/toast';
@@ -58,10 +64,7 @@ export function EntityForm<T extends FieldValues>({
           {!(readOnly && hideFooterWhenReadOnly) && (
             <div className="sticky bottom-[-1.25rem] -mx-6 -mb-5 flex justify-end gap-2 border-t border-gs-lightest bg-white px-6 py-4">
               {extraActions}
-              <Button
-                variant="outline"
-                onClick={onCancel}
-              >
+              <Button variant="outline" onClick={onCancel}>
                 {readOnly ? 'Close' : 'Cancel'}
               </Button>
               {!readOnly && (
@@ -82,7 +85,15 @@ export function FormGrid({ children, cols = 2 }: { children: ReactNode; cols?: 1
   return <div className={`grid grid-cols-1 gap-4 ${c}`}>{children}</div>;
 }
 
-export function FormSection({ title, description, children }: { title: ReactNode; description?: ReactNode; children: ReactNode }) {
+export function FormSection({
+  title,
+  description,
+  children,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-4">
       <div>

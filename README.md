@@ -59,9 +59,8 @@ No backend is needed to run the prototype: all state stays in the browser's `loc
 - **Feature picker** (`/features`, admin only). Shows the feature groups from `docs/FEATURE_GROUPS.md`; each group expands into its features. Steps 1–4 are always required. Optional steps come from the mapping in `src/domain/catalog/features.ts`.
   - Removing a feature drops any step that no other selected feature needs, after a confirmation if that step has data.
   - A feature can't be removed if doing so would drop a step that is already completed.
-- **Steps** (`src/domain/catalog/steps.ts`). There are 15 steps: 1–12, plus 13a Competitions, 13b Announcements and 13c Automations.
+- **Steps** (`src/domain/catalog/steps.ts`). There are 13 steps: 1–11, plus 12a Competitions and 12b Announcements.
   - Each step lists its hard prerequisites.
-  - Automations also depend on Skills, Levels and Note/Task types when those steps are part of the onboarding.
   - A step stays locked until all of its prerequisites are completed.
 - **Access.** The admin sees and edits every step.
 - **Records.** Users can add records and edit the records created during onboarding. Seeded tenant data is read-only. Nothing can be deleted.
@@ -78,6 +77,7 @@ No backend is needed to run the prototype: all state stays in the browser's `loc
   - grades
 
   Account configuration defaults are copied from the Payment service's `CustomerController.add`.
+
 - **Validation** (`src/domain/schemas.ts`) uses the stricter of the platform's frontend (Vuelidate) and backend (Joi) rules.
 - **Files.** Only metadata (name, type, size) is kept.
 
@@ -85,7 +85,7 @@ No backend is needed to run the prototype: all state stays in the browser's `loc
 
 ```
 src/
-  domain/      types, catalogs (features, steps, automations), seed, zod schemas,
+  domain/      types, catalogs (features, steps), seed, zod schemas,
                logic (derive, permissions), payload builders — pure, unit-tested
   store/       Zustand store (+ persist), toasts, hooks
   components/  ui/ (custom primitives: Button, Input, Select, MultiSelect, Modal, Tabs,

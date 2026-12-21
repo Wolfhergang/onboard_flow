@@ -15,13 +15,26 @@ type Invalid = { invalid?: boolean };
 
 export function Input({ invalid, className, ...rest }: ComponentProps<'input'> & Invalid) {
   const fid = useFieldId();
-  return <input id={fid} className={clsx(fieldBase, border(invalid), 'h-10', className)} aria-invalid={invalid} {...rest} />;
+  return (
+    <input
+      id={fid}
+      className={clsx(fieldBase, border(invalid), 'h-10', className)}
+      aria-invalid={invalid}
+      {...rest}
+    />
+  );
 }
 
 export function Textarea({ invalid, className, rows = 3, ...rest }: ComponentProps<'textarea'> & Invalid) {
   const fid = useFieldId();
   return (
-    <textarea id={fid} rows={rows} className={clsx(fieldBase, border(invalid), 'py-2', className)} aria-invalid={invalid} {...rest} />
+    <textarea
+      id={fid}
+      rows={rows}
+      className={clsx(fieldBase, border(invalid), 'py-2', className)}
+      aria-invalid={invalid}
+      {...rest}
+    />
   );
 }
 
@@ -39,7 +52,12 @@ export function Select({
 }: ComponentProps<'select'> & Invalid & { options: Option[]; placeholder?: string }) {
   const fid = useFieldId();
   return (
-    <select id={fid} className={clsx(fieldBase, border(invalid), 'h-10 pr-8', className)} aria-invalid={invalid} {...rest}>
+    <select
+      id={fid}
+      className={clsx(fieldBase, border(invalid), 'h-10 pr-8', className)}
+      aria-invalid={invalid}
+      {...rest}
+    >
       {placeholder !== undefined && <option value="">{placeholder}</option>}
       {options.map((o) => (
         <option key={o.value} value={o.value}>
@@ -79,7 +97,12 @@ export function Switch({
   description?: ReactNode;
 }) {
   return (
-    <label className={clsx('flex items-start gap-3 text-sm', disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer')}>
+    <label
+      className={clsx(
+        'flex items-start gap-3 text-sm',
+        disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
+      )}
+    >
       <button
         type="button"
         role="switch"
@@ -223,7 +246,12 @@ export function FileInput({
           <span className="truncate">{value.name}</span>
           <span className="text-xs">({formatBytes(value.size)})</span>
           {!disabled && (
-            <button type="button" className="text-gs-component hover:text-error" onClick={() => onChange(null)} aria-label="Remove file">
+            <button
+              type="button"
+              className="text-gs-component hover:text-error"
+              onClick={() => onChange(null)}
+              aria-label="Remove file"
+            >
               <Icon name="x" />
             </button>
           )}

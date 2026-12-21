@@ -1,10 +1,28 @@
 import { useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { EntityForm, FormGrid } from '@/components/form/EntityForm';
-import { CheckboxField, MultiSelectField, RadioField, SelectField, TextAreaField, TextField, useReadOnly } from '@/components/form/fields';
+import {
+  CheckboxField,
+  MultiSelectField,
+  RadioField,
+  SelectField,
+  TextAreaField,
+  TextField,
+  useReadOnly,
+} from '@/components/form/fields';
 import { OptionListField } from '@/components/form/OptionListField';
 import { tempId } from '@/components/form/SubListField';
-import { Badge, Button, Card, EmptyState, FormField, IconButton, Modal, Select, SortableList } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  FormField,
+  IconButton,
+  Modal,
+  Select,
+  SortableList,
+} from '@/components/ui';
 import { QUESTION_TYPES } from '@/domain/seed/generated';
 import { reportGroupSchema, reportQuestionSchema, reportSchema } from '@/domain/schemas';
 import type { ReportData, ReportGroup, ReportQuestion } from '@/domain/types';
@@ -34,7 +52,8 @@ function ReportBuilder() {
   const questions = watch('questions');
   const [groupEdit, setGroupEdit] = useState<ReportGroup | null>(null);
   const [questionEdit, setQuestionEdit] = useState<ReportQuestion | null>(null);
-  const set = <K extends 'groups' | 'questions'>(k: K, v: ReportData[K]) => setValue(k, v as never, { shouldDirty: true, shouldValidate: formState.isSubmitted });
+  const set = <K extends 'groups' | 'questions'>(k: K, v: ReportData[K]) =>
+    setValue(k, v as never, { shouldDirty: true, shouldValidate: formState.isSubmitted });
 
   const reorderWithin = (groupId: string | null, ordered: ReportQuestion[]) => {
     const others = questions.filter((q) => q.groupId !== groupId);
@@ -43,7 +62,12 @@ function ReportBuilder() {
 
   const questionList = (groupId: string | null) => {
     const list = questions.filter((q) => q.groupId === groupId);
-    if (!list.length) return <p className="px-1 py-2 text-xs text-gs-component">No questions in this {groupId ? 'group' : 'section'}.</p>;
+    if (!list.length)
+      return (
+        <p className="px-1 py-2 text-xs text-gs-component">
+          No questions in this {groupId ? 'group' : 'section'}.
+        </p>
+      );
     return (
       <SortableList
         items={list}
@@ -55,11 +79,28 @@ function ReportBuilder() {
             <span className="flex-1">
               <span className="font-medium">{q.title}</span>
               <span className="ml-2 text-xs text-gs-medium">{typeTitle(q.questionTypeId)}</span>
-              {q.isRequired && <Badge tone="primary" className="ml-2">Required</Badge>}
+              {q.isRequired && (
+                <Badge tone="primary" className="ml-2">
+                  Required
+                </Badge>
+              )}
             </span>
-            <IconButton icon={readOnly ? 'eye' : 'pencil'} label="Edit question" onClick={() => setQuestionEdit(q)} />
+            <IconButton
+              icon={readOnly ? 'eye' : 'pencil'}
+              label="Edit question"
+              onClick={() => setQuestionEdit(q)}
+            />
             {!readOnly && (
-              <IconButton icon="trash" label="Remove question" onClick={() => set('questions', questions.filter((x) => x.id !== q.id))} />
+              <IconButton
+                icon="trash"
+                label="Remove question"
+                onClick={() =>
+                  set(
+                    'questions',
+                    questions.filter((x) => x.id !== q.id),
+                  )
+                }
+              />
             )}
           </div>
         )}
@@ -68,11 +109,23 @@ function ReportBuilder() {
   };
 
   return (
-    <FormField label="Questions" required error={formState.errors.questions?.message ?? (formState.errors.questions?.root?.message as string | undefined)}>
+    <FormField
+      label="Questions"
+      required
+      error={
+        formState.errors.questions?.message ??
+        (formState.errors.questions?.root?.message as string | undefined)
+      }
+    >
       <div className="flex flex-col gap-3 rounded-md border border-gs-lightest bg-gs-bg p-3">
         {!readOnly && (
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" icon="plus" onClick={() => setGroupEdit({ id: tempId(), name: '', description: '' })}>
+            <Button
+              size="sm"
+              variant="outline"
+              icon="plus"
+              onClick={() => setGroupEdit({ id: tempId(), name: '', description: '' })}
+            >
               Add new group
             </Button>
             <Button size="sm" icon="plus" onClick={() => setQuestionEdit(emptyQuestion(null))}>
@@ -80,7 +133,12 @@ function ReportBuilder() {
             </Button>
           </div>
         )}
-        {!groups.length && !questions.length && <EmptyState title="No questions yet" description="Add groups to organise questions, or add questions directly." />}
+        {!groups.length && !questions.length && (
+          <EmptyState
+            title="No questions yet"
+            description="Add groups to organise questions, or add questions directly."
+          />
+        )}
         {groups.length > 0 && (
           <SortableList
             items={groups}
@@ -96,7 +154,12 @@ function ReportBuilder() {
                   </div>
                   {!readOnly && (
                     <>
-                      <Button size="sm" variant="ghost" icon="plus" onClick={() => setQuestionEdit(emptyQuestion(g.id))}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon="plus"
+                        onClick={() => setQuestionEdit(emptyQuestion(g.id))}
+                      >
                         Question
                       </Button>
                       <IconButton icon="pencil" label="Edit group" onClick={() => setGroupEdit(g)} />
@@ -104,9 +167,15 @@ function ReportBuilder() {
                         icon="trash"
                         label="Remove group"
                         onClick={() => {
-                          set('groups', groups.filter((x) => x.id !== g.id));
+                          set(
+                            'groups',
+                            groups.filter((x) => x.id !== g.id),
+                          );
                           // Questions of a removed group move to the ungrouped section.
-                          set('questions', questions.map((q) => (q.groupId === g.id ? { ...q, groupId: null } : q)));
+                          set(
+                            'questions',
+                            questions.map((q) => (q.groupId === g.id ? { ...q, groupId: null } : q)),
+                          );
                         }}
                       />
                     </>
@@ -119,7 +188,9 @@ function ReportBuilder() {
         )}
         {(questions.some((q) => q.groupId === null) || !groups.length) && questions.length > 0 && (
           <div>
-            <p className="mb-2 text-xs font-semibold tracking-wide text-gs-medium uppercase">Ungrouped questions</p>
+            <p className="mb-2 text-xs font-semibold tracking-wide text-gs-medium uppercase">
+              Ungrouped questions
+            </p>
             {questionList(null)}
           </div>
         )}
@@ -133,7 +204,12 @@ function ReportBuilder() {
             readOnly={readOnly}
             onCancel={() => setGroupEdit(null)}
             onSubmit={(g) => {
-              set('groups', groups.some((x) => x.id === g.id) ? groups.map((x) => (x.id === g.id ? g : x)) : [...groups, g]);
+              set(
+                'groups',
+                groups.some((x) => x.id === g.id)
+                  ? groups.map((x) => (x.id === g.id ? g : x))
+                  : [...groups, g],
+              );
               setGroupEdit(null);
             }}
           >
@@ -159,7 +235,10 @@ function ReportBuilder() {
                 dynamicAllowMultiple: q.questionTypeId === 4 && q.dynamicAllowMultiple,
               };
               const exists = questions.some((x) => x.id === q.id);
-              set('questions', exists ? questions.map((x) => (x.id === q.id ? clean : x)) : [...questions, clean]);
+              set(
+                'questions',
+                exists ? questions.map((x) => (x.id === q.id ? clean : x)) : [...questions, clean],
+              );
               setQuestionEdit(null);
             }}
           >
@@ -216,7 +295,11 @@ function cloneStructure(src: ReportData): Pick<ReportData, 'groups' | 'questions
   const map = new Map(src.groups.map((g) => [g.id, tempId()]));
   return {
     groups: src.groups.map((g) => ({ ...g, id: map.get(g.id)! })),
-    questions: src.questions.map((q) => ({ ...q, id: tempId(), groupId: q.groupId ? (map.get(q.groupId) ?? null) : null })),
+    questions: src.questions.map((q) => ({
+      ...q,
+      id: tempId(),
+      groupId: q.groupId ? (map.get(q.groupId) ?? null) : null,
+    })),
   };
 }
 
@@ -226,7 +309,10 @@ function CloneFrom() {
   const readOnly = useReadOnly();
   if (readOnly || !reports.length) return null;
   return (
-    <FormField label="Start from an existing template" hint="Copies its groups and questions into this template.">
+    <FormField
+      label="Start from an existing template"
+      hint="Copies its groups and questions into this template."
+    >
       <Select
         defaultValue=""
         placeholder="Create new report"
@@ -247,7 +333,8 @@ function CloneFrom() {
 export function DailyReportsStep() {
   const locationOptions = useLocationOptions();
   const jobTypeOptions = useJobTypeOptions();
-  const labels = (opts: { value: string; label: string }[], ids: string[]) => ids.map((id) => opts.find((o) => o.value === id)?.label).join(', ');
+  const labels = (opts: { value: string; label: string }[], ids: string[]) =>
+    ids.map((id) => opts.find((o) => o.value === id)?.label).join(', ');
   return (
     <EntitySection
       entity="reports"
@@ -261,15 +348,28 @@ export function DailyReportsStep() {
         { key: 'n', header: 'Report', render: (r) => <span className="font-medium">{r.data.name}</span> },
         { key: 'l', header: 'Locations', render: (r) => labels(locationOptions, r.data.locationIds) },
         { key: 'j', header: 'Job types', render: (r) => labels(jobTypeOptions, r.data.jobTypeIds) || 'All' },
-        { key: 'q', header: 'Questions', render: (r) => `${r.data.questions.length} in ${r.data.groups.length} groups` },
+        {
+          key: 'q',
+          header: 'Questions',
+          render: (r) => `${r.data.questions.length} in ${r.data.groups.length} groups`,
+        },
       ]}
       renderForm={({ recordId, ...p }) => (
-        <EntityForm<ReportData> schema={reportSchema} submitLabel={recordId ? 'Update report' : 'Publish report'} {...p}>
+        <EntityForm<ReportData>
+          schema={reportSchema}
+          submitLabel={recordId ? 'Update report' : 'Publish report'}
+          {...p}
+        >
           {!recordId && <CloneFrom />}
           <FormGrid cols={3}>
             <TextField name="name" label="Report name" required maxLength={50} />
             <MultiSelectField name="locationIds" label="Locations" required options={locationOptions} />
-            <MultiSelectField name="jobTypeIds" label="Allow these job types" options={jobTypeOptions} placeholder="All job types" />
+            <MultiSelectField
+              name="jobTypeIds"
+              label="Allow these job types"
+              options={jobTypeOptions}
+              placeholder="All job types"
+            />
           </FormGrid>
           <ReportBuilder />
         </EntityForm>

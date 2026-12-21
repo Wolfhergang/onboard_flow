@@ -11,8 +11,7 @@ export type StepId =
   | 'dailyReports'
   | 'feedback'
   | 'competitions'
-  | 'announcements'
-  | 'automations';
+  | 'announcements';
 
 export type EntityKey =
   | 'locations'
@@ -29,8 +28,7 @@ export type EntityKey =
   | 'reports'
   | 'feedbackQuestions'
   | 'competitions'
-  | 'announcements'
-  | 'automations';
+  | 'announcements';
 
 export interface FileMeta {
   name: string;
@@ -213,43 +211,6 @@ export interface AnnouncementData {
   employeeIds: string[];
 }
 
-export interface AutomationData {
-  name: string;
-  eventCode: number;
-  refiner1: string;
-  refiner2: string;
-  workAnniversaryYear: string;
-  actionCode: number;
-  /** For action 1: 1 = Task, 2 = Skill Review */
-  taskKind: number;
-  taskTitle: string;
-  taskDescription: string;
-  taskTypeId: string;
-  taskIsGroup: boolean;
-  taskIsPrivate: boolean;
-  dueNumber: string;
-  dueUnit: number;
-  skillReviewTrainingId: string;
-  skillReviewDescription: string;
-  emailSubject: string;
-  emailBody: string;
-  smsText: string;
-  pushTitle: string;
-  pushText: string;
-  announcementTitle: string;
-  announcementText: string;
-  announcementEmail: boolean;
-  announcementPush: boolean;
-  announcementSms: boolean;
-  assignPointsQuantity: string;
-  assignPointsReason: string;
-  recipientCode: number;
-  recipientEmail: string;
-  recipientPhoneNumber: string;
-  recipientSelectedUsers: string[];
-  recipientLocationsJobTypes: { locationId: string; jobTypeId: string }[];
-}
-
 export interface EntityDataMap {
   locations: LocationData;
   jobTypes: JobTypeData;
@@ -266,7 +227,6 @@ export interface EntityDataMap {
   feedbackQuestions: FeedbackQuestionData;
   competitions: CompetitionData;
   announcements: AnnouncementData;
-  automations: AutomationData;
 }
 
 export interface Rec<T> {

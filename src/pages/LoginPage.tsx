@@ -29,14 +29,20 @@ export function LoginPage() {
       <Card className="w-full max-w-sm">
         <form className="flex flex-col gap-5 p-6" onSubmit={onSubmit} noValidate>
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-10 items-center justify-center rounded-md bg-primary text-xs font-bold text-white">360</span>
+            <span className="flex h-9 w-10 items-center justify-center rounded-md bg-primary text-xs font-bold text-white">
+              360
+            </span>
             <span className="leading-tight">
               <span className="block text-sm font-semibold text-secondary">OneTeam360</span>
               <span className="block text-xs text-gs-medium">{t('Account onboarding')}</span>
             </span>
           </div>
           <h1 className="text-xl font-semibold text-secondary">{t('Sign in')}</h1>
-          <FormField label="Username" required error={submitted && !username.trim() ? 'Enter a username.' : undefined}>
+          <FormField
+            label="Username"
+            required
+            error={submitted && !username.trim() ? 'Enter a username.' : undefined}
+          >
             <Input
               autoComplete="username"
               autoFocus
@@ -45,7 +51,11 @@ export function LoginPage() {
               onChange={(e) => setUsername(e.target.value)}
             />
           </FormField>
-          <FormField label="Password" required error={submitted && !password ? 'Enter a password.' : undefined}>
+          <FormField
+            label="Password"
+            required
+            error={submitted && !password ? 'Enter a password.' : undefined}
+          >
             <Input
               type="password"
               autoComplete="current-password"

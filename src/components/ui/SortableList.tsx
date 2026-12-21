@@ -58,7 +58,10 @@ export function SortableList<T>({
 }
 
 function SortableRow({ id, disabled, children }: { id: string; disabled?: boolean; children: ReactNode }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id, disabled });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+    disabled,
+  });
   return (
     <li
       ref={setNodeRef}

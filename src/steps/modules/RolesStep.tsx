@@ -4,7 +4,12 @@ import { SelectField, SwitchField, TextField, useReadOnly } from '@/components/f
 import { Accordion, Badge, FormField, Switch } from '@/components/ui';
 import { PERMISSION_MODULES, PERMISSIONS } from '@/domain/seed/generated';
 import type { Permission } from '@/domain/seed/types';
-import { childrenOf, permissionById as byId, selectModule, togglePermission } from '@/domain/logic/permissions';
+import {
+  childrenOf,
+  permissionById as byId,
+  selectModule,
+  togglePermission,
+} from '@/domain/logic/permissions';
 import { roleSchema } from '@/domain/schemas';
 import type { RoleData } from '@/domain/types';
 import { EntitySection, uniqueName } from '../EntitySection';
@@ -37,7 +42,9 @@ function PermissionTree() {
           <FormField label="Permissions" required error={fieldState.error?.message}>
             <div className="flex flex-col gap-2">
               {modules.map((m) => {
-                const perms = PERMISSIONS.filter((p) => p.moduleId === m.id).sort((a, b) => a.sequence - b.sequence);
+                const perms = PERMISSIONS.filter((p) => p.moduleId === m.id).sort(
+                  (a, b) => a.sequence - b.sequence,
+                );
                 if (!perms.length) return null;
                 const roots = perms.filter((p) => !p.parentId || byId.get(p.parentId)?.moduleId !== m.id);
                 const count = perms.filter((p) => selected.includes(p.id)).length;
@@ -87,13 +94,23 @@ export function RolesStep() {
       singular="Role"
       description="Admin, Manager and Employee come with every account and can't be changed here. Add custom roles if you need different access."
       modalSize="lg"
-      defaults={(): RoleData => ({ name: '', description: '', dashboard: 'Employee', trackPendingInteractions: true, permissionIds: [] })}
+      defaults={(): RoleData => ({
+        name: '',
+        description: '',
+        dashboard: 'Employee',
+        trackPendingInteractions: true,
+        permissionIds: [],
+      })}
       validate={uniqueName((d: RoleData) => d.name)}
       columns={[
         { key: 'name', header: 'Name', render: (r) => <span className="font-medium">{r.data.name}</span> },
         { key: 'desc', header: 'Description', render: (r) => r.data.description || '—' },
         { key: 'dash', header: 'Dashboard', render: (r) => r.data.dashboard },
-        { key: 'perms', header: 'Permissions', render: (r) => `${r.data.permissionIds.length} / ${PERMISSIONS.length}` },
+        {
+          key: 'perms',
+          header: 'Permissions',
+          render: (r) => `${r.data.permissionIds.length} / ${PERMISSIONS.length}`,
+        },
       ]}
       renderForm={({ recordId: _r, ...p }) => (
         <EntityForm<RoleData> schema={roleSchema} {...p}>

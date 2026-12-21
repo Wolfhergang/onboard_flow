@@ -4,7 +4,13 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { StatusBadge, StepNumber } from '@/components/StepBits';
 import { Alert, Button, Card, ConfirmDialog, Icon, Tooltip } from '@/components/ui';
 import { STEP_BY_ID } from '@/domain/catalog/steps';
-import { blockingSteps, canCompleteStep, canEditStep, isSetupComplete, stepStatus } from '@/domain/logic/derive';
+import {
+  blockingSteps,
+  canCompleteStep,
+  canEditStep,
+  isSetupComplete,
+  stepStatus,
+} from '@/domain/logic/derive';
 import { userName } from '@/domain/state';
 import type { StepId } from '@/domain/types';
 import { useDerivedSteps } from '@/store/hooks';
@@ -37,7 +43,10 @@ export function StepPage() {
 
   return (
     <StepContext.Provider value={{ stepId, editable }}>
-      <Link to="/" className="mb-4 inline-flex items-center gap-1 text-sm text-gs-medium hover:text-primary-variant">
+      <Link
+        to="/"
+        className="mb-4 inline-flex items-center gap-1 text-sm text-gs-medium hover:text-primary-variant"
+      >
         <Icon name="chevronLeft" /> {t('Overview')}
       </Link>
 
@@ -82,10 +91,13 @@ export function StepPage() {
           {status === 'completed' && (
             <div className="mb-6">
               <Alert tone="success" title={t('Step completed')}>
-                {t('Completed by {{name}} on {{date}}. Completed steps are final; further changes happen in the OneTeam360 platform.', {
-                  name: nameOf(st.completedBy!),
-                  date: new Date(st.completedAt!).toLocaleString(),
-                })}
+                {t(
+                  'Completed by {{name}} on {{date}}. Completed steps are final; further changes happen in the OneTeam360 platform.',
+                  {
+                    name: nameOf(st.completedBy!),
+                    date: new Date(st.completedAt!).toLocaleString(),
+                  },
+                )}
               </Alert>
             </div>
           )}
@@ -96,7 +108,9 @@ export function StepPage() {
       <ConfirmDialog
         open={confirm}
         title={t('Complete "{{title}}"?', { title: def.title })}
-        message={t('Completing a step is final: its data is sent and it cannot be reopened here. Steps that depend on it will unlock.')}
+        message={t(
+          'Completing a step is final: its data is sent and it cannot be reopened here. Steps that depend on it will unlock.',
+        )}
         confirmLabel={t('Complete step')}
         onCancel={() => setConfirm(false)}
         onConfirm={() => {
@@ -108,7 +122,8 @@ export function StepPage() {
           }
           navigate('/');
           void res.sync.then((r) => {
-            if (!r.ok) toast.error(t('Step completed, but the data could not be sent: {{error}}', { error: r.error }));
+            if (!r.ok)
+              toast.error(t('Step completed, but the data could not be sent: {{error}}', { error: r.error }));
           });
         }}
       />

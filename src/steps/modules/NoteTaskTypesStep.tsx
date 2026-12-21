@@ -28,8 +28,16 @@ export function NoteTaskTypesStep() {
         validate={(d, id, all: Rec<NoteTypeData>[]) => uniqueName((x: NoteTypeData) => x.name)(d, id, all)}
         columns={[
           { key: 'n', header: 'Name', render: (r) => <span className="font-medium">{r.data.name}</span> },
-          { key: 't', header: 'Importance', render: (r) => WEIGHTED_TIERS.find((t) => t.id === r.data.weightedTierId)?.name },
-          { key: 'm', header: 'Impact', render: (r) => IMPACT_MULTIPLIERS.find((m) => m.id === r.data.impactMultiplierId)?.name },
+          {
+            key: 't',
+            header: 'Importance',
+            render: (r) => WEIGHTED_TIERS.find((t) => t.id === r.data.weightedTierId)?.name,
+          },
+          {
+            key: 'm',
+            header: 'Impact',
+            render: (r) => IMPACT_MULTIPLIERS.find((m) => m.id === r.data.impactMultiplierId)?.name,
+          },
           {
             key: 'f',
             header: 'Flags',
@@ -48,8 +56,20 @@ export function NoteTaskTypesStep() {
             <FormGrid>
               <TextField name="name" label="Name" required maxLength={25} />
               <TextField name="description" label="Internal description" required maxLength={155} />
-              <SelectField name="weightedTierId" label="Level of importance" required numeric options={WEIGHTED_TIERS.map((t) => ({ value: t.id, label: `${t.name} (${t.score})` }))} />
-              <SelectField name="impactMultiplierId" label="Note impact multiplier" required numeric options={IMPACT_MULTIPLIERS.map((m) => ({ value: m.id, label: `${m.name} (${m.value})` }))} />
+              <SelectField
+                name="weightedTierId"
+                label="Level of importance"
+                required
+                numeric
+                options={WEIGHTED_TIERS.map((t) => ({ value: t.id, label: `${t.name} (${t.score})` }))}
+              />
+              <SelectField
+                name="impactMultiplierId"
+                label="Note impact multiplier"
+                required
+                numeric
+                options={IMPACT_MULTIPLIERS.map((m) => ({ value: m.id, label: `${m.name} (${m.value})` }))}
+              />
             </FormGrid>
             <FormGrid>
               <SwitchField name="sendNotification" label="Notify team member by email" />

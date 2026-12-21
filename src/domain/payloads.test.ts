@@ -16,7 +16,13 @@ describe('payloads', () => {
       origin: 'onboarding',
       createdBy: 'user-admin',
       createdAt: '',
-      data: { name: 'Shift lead', description: '', dashboard: 'Manager', trackPendingInteractions: true, permissionIds: [1, 2] },
+      data: {
+        name: 'Shift lead',
+        description: '',
+        dashboard: 'Manager',
+        trackPendingInteractions: true,
+        permissionIds: [1, 2],
+      },
     });
     expect(buildStepRequests(d, 'roles')).toEqual([
       {
@@ -45,10 +51,31 @@ describe('payloads', () => {
     d.selectedFeatureIds = [16];
     d.stepState.configurations = { completedAt: '2026-12-21T00:00:00.000Z', completedBy: 'user-admin' };
     const all = buildUpsertPayload(d, 'configurations');
-    expect(all.trigger).toEqual({ type: 'step_completed', stepId: 'configurations', completedById: 48213, at: '2026-12-21T00:00:00.000Z' });
-    expect(all.steps.map((s) => s.stepId)).toEqual(['configurations', 'locations', 'jobTypes', 'roles', 'levelsFactors', 'competitions']);
-    expect(all.steps[0]).toMatchObject({ status: 'completed', completedById: 48213, items: [{ resource: '/api/v1/payment/update-account/:account_configuration_id' }] });
-    expect(all.steps[1]).toMatchObject({ status: 'available', completedAt: null, completedById: null, items: [] });
+    expect(all.trigger).toEqual({
+      type: 'step_completed',
+      stepId: 'configurations',
+      completedById: 48213,
+      at: '2026-12-21T00:00:00.000Z',
+    });
+    expect(all.steps.map((s) => s.stepId)).toEqual([
+      'configurations',
+      'locations',
+      'jobTypes',
+      'roles',
+      'levelsFactors',
+      'competitions',
+    ]);
+    expect(all.steps[0]).toMatchObject({
+      status: 'completed',
+      completedById: 48213,
+      items: [{ resource: '/api/v1/payment/update-account/:account_configuration_id' }],
+    });
+    expect(all.steps[1]).toMatchObject({
+      status: 'available',
+      completedAt: null,
+      completedById: null,
+      items: [],
+    });
 
     const one = buildUpsertPayload(d, 'configurations', ['configurations']);
     expect(one.steps.map((s) => s.stepId)).toEqual(['configurations']);

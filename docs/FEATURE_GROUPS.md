@@ -81,7 +81,6 @@ Getting information to people.
 
 - Announcements (#24)
 - Notifications: in-app, push, email, SMS (#25)
-- Automations, i.e. rule-based triggers (#26)
 - Chat through TalkJS (#27)
 
 ## 8. Account, Billing & Integrations
@@ -114,7 +113,7 @@ Tools the OneTeam360 team uses to run the platform across all tenants.
 | 2 | Workforce | | 23 | Operations |
 | 3 | Workforce | | 24 | Communication |
 | 4 | Workforce | | 25 | Communication |
-| 5 | Skills & Learning | | 26 | Communication |
+| 5 | Skills & Learning | | | |
 | 6 | Skills & Learning | | 27 | Communication |
 | 7 | Skills & Learning | | 28 | Identity & Access |
 | 8 | Skills & Learning | | 29 | Workforce |

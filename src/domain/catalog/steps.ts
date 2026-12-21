@@ -2,7 +2,7 @@ import type { EntityKey, StepId } from '../types';
 
 export interface StepDef {
   id: StepId;
-  /** Display number, matches docs/ONBOARDING.html (13 split into 13a–c). */
+  /** Display number, matches docs/ONBOARDING.html (12 split into 12a–b). */
   number: string;
   title: string;
   description: string;
@@ -10,8 +10,6 @@ export interface StepDef {
   core: boolean;
   /** Hard prerequisites. */
   deps: StepId[];
-  /** Prerequisites only when that step is part of the derived set. */
-  conditionalDeps?: StepId[];
   /** Records the step needs (across its entities) before it can be completed. */
   minRecords?: number;
   /** Entities whose records belong to this step (used for progress and payloads). */
@@ -137,16 +135,6 @@ export const STEPS: StepDef[] = [
     core: false,
     deps: ['locations', 'jobTypes'],
     entities: ['announcements'],
-  },
-  {
-    id: 'automations',
-    number: '12c',
-    title: 'Automations',
-    description: 'Optional: rule-based triggers.',
-    core: false,
-    deps: [],
-    conditionalDeps: ['skills', 'levelsFactors', 'noteTaskTypes'],
-    entities: ['automations'],
   },
 ];
 

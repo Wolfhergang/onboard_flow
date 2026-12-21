@@ -24,7 +24,8 @@ const keys = new Set();
 for (const f of files) {
   if (f.endsWith('.test.ts') || f.includes('/seed/')) continue;
   const src = readFileSync(f, 'utf8');
-  for (const re of res) for (const m of src.matchAll(re)) if (m[2].trim()) keys.add(m[2].replace(/\\(['"])/g, '$1'));
+  for (const re of res)
+    for (const m of src.matchAll(re)) if (m[2].trim()) keys.add(m[2].replace(/\\(['"])/g, '$1'));
 }
 
 const sorted = Object.fromEntries([...keys].sort().map((k) => [k, k]));

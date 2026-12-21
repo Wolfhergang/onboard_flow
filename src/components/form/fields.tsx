@@ -38,14 +38,30 @@ function useField(_name: string) {
   return { control, readOnly };
 }
 
-export function TextField({ name, label, required, hint, className, disabled, type = 'text', placeholder, maxLength }: Base & { type?: string; placeholder?: string; maxLength?: number }) {
+export function TextField({
+  name,
+  label,
+  required,
+  hint,
+  className,
+  disabled,
+  type = 'text',
+  placeholder,
+  maxLength,
+}: Base & { type?: string; placeholder?: string; maxLength?: number }) {
   const { control, readOnly } = useField(name);
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
-        <FormField label={label} required={required} error={fieldState.error?.message} hint={hint} className={className}>
+        <FormField
+          label={label}
+          required={required}
+          error={fieldState.error?.message}
+          hint={hint}
+          className={className}
+        >
           <Input
             {...field}
             value={field.value ?? ''}
@@ -61,14 +77,29 @@ export function TextField({ name, label, required, hint, className, disabled, ty
   );
 }
 
-export function NumberField({ name, label, required, hint, className, disabled, min, max }: Base & { min?: number; max?: number }) {
+export function NumberField({
+  name,
+  label,
+  required,
+  hint,
+  className,
+  disabled,
+  min,
+  max,
+}: Base & { min?: number; max?: number }) {
   const { control, readOnly } = useField(name);
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
-        <FormField label={label} required={required} error={fieldState.error?.message} hint={hint} className={className}>
+        <FormField
+          label={label}
+          required={required}
+          error={fieldState.error?.message}
+          hint={hint}
+          className={className}
+        >
           <Input
             type="number"
             min={min}
@@ -87,15 +118,37 @@ export function NumberField({ name, label, required, hint, className, disabled, 
   );
 }
 
-export function TextAreaField({ name, label, required, hint, className, disabled, rows, maxLength }: Base & { rows?: number; maxLength?: number }) {
+export function TextAreaField({
+  name,
+  label,
+  required,
+  hint,
+  className,
+  disabled,
+  rows,
+  maxLength,
+}: Base & { rows?: number; maxLength?: number }) {
   const { control, readOnly } = useField(name);
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
-        <FormField label={label} required={required} error={fieldState.error?.message} hint={hint} className={className}>
-          <Textarea {...field} value={field.value ?? ''} rows={rows} maxLength={maxLength} disabled={readOnly || disabled} invalid={!!fieldState.error} />
+        <FormField
+          label={label}
+          required={required}
+          error={fieldState.error?.message}
+          hint={hint}
+          className={className}
+        >
+          <Textarea
+            {...field}
+            value={field.value ?? ''}
+            rows={rows}
+            maxLength={maxLength}
+            disabled={readOnly || disabled}
+            invalid={!!fieldState.error}
+          />
         </FormField>
       )}
     />
@@ -103,14 +156,36 @@ export function TextAreaField({ name, label, required, hint, className, disabled
 }
 
 /** Native select. `numeric` converts the value to a number ('' stays ''). */
-export function SelectField({ name, label, required, hint, className, disabled, options, placeholder = 'Select…', numeric, onValueChange }: Base & { options: Option[]; placeholder?: string; numeric?: boolean; onValueChange?: (v: unknown) => void }) {
+export function SelectField({
+  name,
+  label,
+  required,
+  hint,
+  className,
+  disabled,
+  options,
+  placeholder = 'Select…',
+  numeric,
+  onValueChange,
+}: Base & {
+  options: Option[];
+  placeholder?: string;
+  numeric?: boolean;
+  onValueChange?: (v: unknown) => void;
+}) {
   const { control, readOnly } = useField(name);
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
-        <FormField label={label} required={required} error={fieldState.error?.message} hint={hint} className={className}>
+        <FormField
+          label={label}
+          required={required}
+          error={fieldState.error?.message}
+          hint={hint}
+          className={className}
+        >
           <Select
             name={field.name}
             ref={field.ref}
@@ -132,37 +207,85 @@ export function SelectField({ name, label, required, hint, className, disabled, 
   );
 }
 
-export function MultiSelectField({ name, label, required, hint, className, disabled, options, placeholder }: Base & { options: Option[]; placeholder?: string }) {
+export function MultiSelectField({
+  name,
+  label,
+  required,
+  hint,
+  className,
+  disabled,
+  options,
+  placeholder,
+}: Base & { options: Option[]; placeholder?: string }) {
   const { control, readOnly } = useField(name);
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
-        <FormField label={label} required={required} error={fieldState.error?.message} hint={hint} className={className}>
-          <MultiSelect value={field.value ?? []} onChange={field.onChange} options={options} placeholder={placeholder} disabled={readOnly || disabled} invalid={!!fieldState.error} />
+        <FormField
+          label={label}
+          required={required}
+          error={fieldState.error?.message}
+          hint={hint}
+          className={className}
+        >
+          <MultiSelect
+            value={field.value ?? []}
+            onChange={field.onChange}
+            options={options}
+            placeholder={placeholder}
+            disabled={readOnly || disabled}
+            invalid={!!fieldState.error}
+          />
         </FormField>
       )}
     />
   );
 }
 
-export function DualListField({ name, label, required, hint, className, disabled, options }: Base & { options: Option[] }) {
+export function DualListField({
+  name,
+  label,
+  required,
+  hint,
+  className,
+  disabled,
+  options,
+}: Base & { options: Option[] }) {
   const { control, readOnly } = useField(name);
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
-        <FormField label={label} required={required} error={fieldState.error?.message} hint={hint} className={className}>
-          <DualListPicker value={field.value ?? []} onChange={field.onChange} options={options} disabled={readOnly || disabled} invalid={!!fieldState.error} />
+        <FormField
+          label={label}
+          required={required}
+          error={fieldState.error?.message}
+          hint={hint}
+          className={className}
+        >
+          <DualListPicker
+            value={field.value ?? []}
+            onChange={field.onChange}
+            options={options}
+            disabled={readOnly || disabled}
+            invalid={!!fieldState.error}
+          />
         </FormField>
       )}
     />
   );
 }
 
-export function SwitchField({ name, label, description, disabled, className }: Base & { description?: ReactNode }) {
+export function SwitchField({
+  name,
+  label,
+  description,
+  disabled,
+  className,
+}: Base & { description?: ReactNode }) {
   const { control, readOnly } = useField(name);
   return (
     <Controller
@@ -170,7 +293,13 @@ export function SwitchField({ name, label, description, disabled, className }: B
       control={control}
       render={({ field }) => (
         <div className={className}>
-          <Switch checked={!!field.value} onChange={field.onChange} label={label} description={description} disabled={readOnly || disabled} />
+          <Switch
+            checked={!!field.value}
+            onChange={field.onChange}
+            label={label}
+            description={description}
+            disabled={readOnly || disabled}
+          />
         </div>
       )}
     />
@@ -184,21 +313,46 @@ export function CheckboxField({ name, label, disabled, className }: Base) {
       name={name}
       control={control}
       render={({ field }) => (
-        <Checkbox className={className} label={label} checked={!!field.value} onChange={(e) => field.onChange(e.target.checked)} disabled={readOnly || disabled} />
+        <Checkbox
+          className={className}
+          label={label}
+          checked={!!field.value}
+          onChange={(e) => field.onChange(e.target.checked)}
+          disabled={readOnly || disabled}
+        />
       )}
     />
   );
 }
 
-export function RadioField<T extends string | number>({ name, label, required, hint, className, disabled, options }: Base & { options: { value: T; label: ReactNode }[] }) {
+export function RadioField<T extends string | number>({
+  name,
+  label,
+  required,
+  hint,
+  className,
+  disabled,
+  options,
+}: Base & { options: { value: T; label: ReactNode }[] }) {
   const { control, readOnly } = useField(name);
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
-        <FormField label={label} required={required} error={fieldState.error?.message} hint={hint} className={className}>
-          <RadioGroup value={field.value} onChange={field.onChange} options={options} disabled={readOnly || disabled} />
+        <FormField
+          label={label}
+          required={required}
+          error={fieldState.error?.message}
+          hint={hint}
+          className={className}
+        >
+          <RadioGroup
+            value={field.value}
+            onChange={field.onChange}
+            options={options}
+            disabled={readOnly || disabled}
+          />
         </FormField>
       )}
     />
@@ -212,8 +366,19 @@ export function DateField(p: Base) {
       name={p.name}
       control={control}
       render={({ field, fieldState }) => (
-        <FormField label={p.label} required={p.required} error={fieldState.error?.message} hint={p.hint} className={p.className}>
-          <DateInput {...field} value={field.value ?? ''} disabled={readOnly || p.disabled} invalid={!!fieldState.error} />
+        <FormField
+          label={p.label}
+          required={p.required}
+          error={fieldState.error?.message}
+          hint={p.hint}
+          className={p.className}
+        >
+          <DateInput
+            {...field}
+            value={field.value ?? ''}
+            disabled={readOnly || p.disabled}
+            invalid={!!fieldState.error}
+          />
         </FormField>
       )}
     />
@@ -227,8 +392,19 @@ export function TimeField(p: Base) {
       name={p.name}
       control={control}
       render={({ field, fieldState }) => (
-        <FormField label={p.label} required={p.required} error={fieldState.error?.message} hint={p.hint} className={p.className}>
-          <TimeInput {...field} value={field.value ?? ''} disabled={readOnly || p.disabled} invalid={!!fieldState.error} />
+        <FormField
+          label={p.label}
+          required={p.required}
+          error={fieldState.error?.message}
+          hint={p.hint}
+          className={p.className}
+        >
+          <TimeInput
+            {...field}
+            value={field.value ?? ''}
+            disabled={readOnly || p.disabled}
+            invalid={!!fieldState.error}
+          />
         </FormField>
       )}
     />
@@ -242,7 +418,13 @@ export function ColorField(p: Base) {
       name={p.name}
       control={control}
       render={({ field, fieldState }) => (
-        <FormField label={p.label} required={p.required} error={fieldState.error?.message} hint={p.hint} className={p.className}>
+        <FormField
+          label={p.label}
+          required={p.required}
+          error={fieldState.error?.message}
+          hint={p.hint}
+          className={p.className}
+        >
           <ColorInput value={field.value} onChange={field.onChange} disabled={readOnly || p.disabled} />
         </FormField>
       )}
@@ -257,8 +439,21 @@ export function FileField({ accept, maxSizeMb, ...p }: Base & { accept?: string;
       name={p.name}
       control={control}
       render={({ field, fieldState }) => (
-        <FormField label={p.label} required={p.required} error={fieldState.error?.message} hint={p.hint ?? 'Prototype: only the file name, type and size are kept.'} className={p.className}>
-          <FileInput value={field.value ?? null} onChange={field.onChange} accept={accept} maxSizeMb={maxSizeMb} disabled={readOnly || p.disabled} onError={toast.error} />
+        <FormField
+          label={p.label}
+          required={p.required}
+          error={fieldState.error?.message}
+          hint={p.hint ?? 'Prototype: only the file name, type and size are kept.'}
+          className={p.className}
+        >
+          <FileInput
+            value={field.value ?? null}
+            onChange={field.onChange}
+            accept={accept}
+            maxSizeMb={maxSizeMb}
+            disabled={readOnly || p.disabled}
+            onError={toast.error}
+          />
         </FormField>
       )}
     />
@@ -272,8 +467,19 @@ export function RichTextField(p: Base) {
       name={p.name}
       control={control}
       render={({ field, fieldState }) => (
-        <FormField label={p.label} required={p.required} error={fieldState.error?.message} hint={p.hint} className={p.className}>
-          <RichText value={field.value ?? ''} onChange={field.onChange} disabled={readOnly || p.disabled} invalid={!!fieldState.error} />
+        <FormField
+          label={p.label}
+          required={p.required}
+          error={fieldState.error?.message}
+          hint={p.hint}
+          className={p.className}
+        >
+          <RichText
+            value={field.value ?? ''}
+            onChange={field.onChange}
+            disabled={readOnly || p.disabled}
+            invalid={!!fieldState.error}
+          />
         </FormField>
       )}
     />

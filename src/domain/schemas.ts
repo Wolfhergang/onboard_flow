@@ -95,7 +95,8 @@ export const videoRefSchema = z
   .superRefine((v, ctx) => {
     if (v.type === 'Add Link') {
       if (!v.source) ctx.addIssue({ code: 'custom', path: ['source'], message: 'Required' });
-      if (!z.url().safeParse(v.link).success) ctx.addIssue({ code: 'custom', path: ['link'], message: 'Enter a valid URL' });
+      if (!z.url().safeParse(v.link).success)
+        ctx.addIssue({ code: 'custom', path: ['link'], message: 'Enter a valid URL' });
     } else if (!v.file) ctx.addIssue({ code: 'custom', path: ['file'], message: 'Choose a video' });
   });
 
@@ -112,7 +113,8 @@ export const quizQuestionSchema = z
     const { skillQuestionOptionMin: min, skillQuestionOptionMax: max } = ADMIN_SETTINGS;
     if (v.options.length < min || v.options.length > max)
       ctx.addIssue({ code: 'custom', path: ['options'], message: `Add ${min}–${max} options` });
-    if (v.correctAnswer >= v.options.length) ctx.addIssue({ code: 'custom', path: ['correctAnswer'], message: 'Required' });
+    if (v.correctAnswer >= v.options.length)
+      ctx.addIssue({ code: 'custom', path: ['correctAnswer'], message: 'Required' });
   });
 
 export const skillSchema = z.object({
@@ -187,7 +189,8 @@ export const reportQuestionSchema = z
   .superRefine((v, ctx) => {
     if ((v.questionTypeId === 1 || v.questionTypeId === 2) && v.options.length < 2)
       ctx.addIssue({ code: 'custom', path: ['options'], message: 'Add at least 2 options' });
-    if (v.questionTypeId === 4 && !v.entity) ctx.addIssue({ code: 'custom', path: ['entity'], message: 'Required' });
+    if (v.questionTypeId === 4 && !v.entity)
+      ctx.addIssue({ code: 'custom', path: ['entity'], message: 'Required' });
   });
 
 export const reportSchema = z.object({
@@ -232,7 +235,14 @@ export const competitionSchema = z
 export const announcementSchema = z
   .object({
     name: req(5, 160),
-    description: z.string().refine((h) => h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim().length >= 5, 'At least 5 characters'),
+    description: z.string().refine(
+      (h) =>
+        h
+          .replace(/<[^>]+>/g, '')
+          .replace(/&nbsp;/g, ' ')
+          .trim().length >= 5,
+      'At least 5 characters',
+    ),
     emailNoti: z.boolean(),
     pushNoti: z.boolean(),
     smsNoti: z.boolean(),
@@ -243,101 +253,6 @@ export const announcementSchema = z
     employeeIds: reqIds,
   })
   .superRefine(dateRange);
-
-const maxLen = (n: number) => z.string().max(n, `At most ${n} characters`);
-
-export const automationSchema = z
-  .object({
-    name: req(2, 100),
-    eventCode: reqNum('Choose an event'),
-    refiner1: z.string(),
-    refiner2: z.string(),
-    workAnniversaryYear: z.string(),
-    actionCode: reqNum('Choose an action'),
-    taskKind: z.number(),
-    taskTitle: maxLen(40),
-    taskDescription: maxLen(1000),
-    taskTypeId: z.string(),
-    taskIsGroup: z.boolean(),
-    taskIsPrivate: z.boolean(),
-    dueNumber: z.string(),
-    dueUnit: z.number(),
-    skillReviewTrainingId: z.string(),
-    skillReviewDescription: maxLen(1000),
-    emailSubject: maxLen(100),
-    emailBody: z.string(),
-    smsText: maxLen(160),
-    pushTitle: maxLen(40),
-    pushText: maxLen(140),
-    announcementTitle: maxLen(40),
-    announcementText: maxLen(1000),
-    announcementEmail: z.boolean(),
-    announcementPush: z.boolean(),
-    announcementSms: z.boolean(),
-    assignPointsQuantity: z.string(),
-    assignPointsReason: maxLen(160),
-    recipientCode: reqNum('Choose a recipient'),
-    recipientEmail: z.string(),
-    recipientPhoneNumber: z.string(),
-    recipientSelectedUsers: z.array(z.string()),
-    recipientLocationsJobTypes: z.array(z.object({ locationId: z.string(), jobTypeId: z.string() })),
-  })
-  .superRefine((v, ctx) => {
-    const need = (path: keyof typeof v, ok: boolean, message = 'Required') => {
-      if (!ok) ctx.addIssue({ code: 'custom', path: [path], message });
-    };
-    const dueOk = /^\d{1,4}$/.test(v.dueNumber) && Number(v.dueNumber) > 0;
-    // Event refiners
-    if ([2, 3, 6, 7].includes(v.eventCode)) need('refiner1', !!v.refiner1);
-    if (v.eventCode === 6) need('refiner2', !!v.refiner2);
-    if (v.eventCode === 4) {
-      need('refiner1', !!v.refiner1);
-      if (v.refiner1 === '5') need('workAnniversaryYear', /^\d{1,2}$/.test(v.workAnniversaryYear) && Number(v.workAnniversaryYear) > 0, 'Enter a year');
-    }
-    // Action fields
-    switch (v.actionCode) {
-      case 1:
-        if (v.taskKind === 2) {
-          need('skillReviewTrainingId', !!v.skillReviewTrainingId);
-          need('dueNumber', dueOk, '1–9999');
-        } else {
-          need('taskTitle', v.taskTitle.trim().length > 0);
-          need('taskTypeId', !!v.taskTypeId);
-          need('dueNumber', dueOk, '1–9999');
-        }
-        break;
-      case 2:
-        need('emailSubject', v.emailSubject.trim().length > 0);
-        need('emailBody', v.emailBody.trim().length > 0);
-        break;
-      case 3:
-        need('smsText', v.smsText.trim().length > 0);
-        break;
-      case 4:
-        need('pushTitle', v.pushTitle.trim().length > 0);
-        need('pushText', v.pushText.trim().length > 0);
-        break;
-      case 5:
-        need('announcementTitle', v.announcementTitle.trim().length > 0);
-        need('announcementText', v.announcementText.trim().length > 0);
-        need('dueNumber', dueOk, '1–9999');
-        break;
-      case 6:
-        need('assignPointsQuantity', /^-?\d+$/.test(v.assignPointsQuantity) && Number(v.assignPointsQuantity) !== 0, 'Enter a non-zero whole number');
-        need('assignPointsReason', v.assignPointsReason.trim().length > 0);
-        break;
-    }
-    // Recipient
-    if (v.recipientCode === 3) need('recipientPhoneNumber', /^\+?[\d\s().-]{10,20}$/.test(v.recipientPhoneNumber), 'Enter a phone number');
-    if (v.recipientCode === 6) need('recipientEmail', z.email().safeParse(v.recipientEmail).success, 'Enter a valid email');
-    if (v.recipientCode === 5) need('recipientSelectedUsers', v.recipientSelectedUsers.length > 0, 'Select at least one user');
-    if (v.recipientCode === 4)
-      need(
-        'recipientLocationsJobTypes',
-        v.recipientLocationsJobTypes.length > 0 && v.recipientLocationsJobTypes.every((x) => x.locationId || x.jobTypeId),
-        'Add at least one criteria row with a location or job type',
-      );
-  });
 
 export const configSchema = z
   .object({
@@ -370,14 +285,24 @@ export const configSchema = z
     note_notification_roles: z.array(z.string()),
   })
   .superRefine((v, ctx) => {
-    if (v.deduct_enabled && !(typeof v.deduct_points === 'number' && v.deduct_points >= 1 && v.deduct_points <= 9))
+    if (
+      v.deduct_enabled &&
+      !(typeof v.deduct_points === 'number' && v.deduct_points >= 1 && v.deduct_points <= 9)
+    )
       ctx.addIssue({ code: 'custom', path: ['deduct_points'], message: '1–9' });
     if (v.extra_enabled) {
       const n = v.additional_points_for_points_calculation;
       if (!(typeof n === 'number' && n >= 1 && n <= 999))
-        ctx.addIssue({ code: 'custom', path: ['additional_points_for_points_calculation'], message: '1–999' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['additional_points_for_points_calculation'],
+          message: '1–999',
+        });
       if (!v.threshold_score_for_points_calculation)
-        ctx.addIssue({ code: 'custom', path: ['threshold_score_for_points_calculation'], message: 'Required' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['threshold_score_for_points_calculation'],
+          message: 'Required',
+        });
     }
   });
-

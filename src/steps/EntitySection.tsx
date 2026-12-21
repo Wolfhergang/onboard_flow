@@ -1,5 +1,16 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { Alert, Badge, Button, Card, CardHeader, EmptyState, IconButton, Modal, Table, type Column } from '@/components/ui';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  EmptyState,
+  IconButton,
+  Modal,
+  Table,
+  type Column,
+} from '@/components/ui';
 import type { EntityFormProps } from '@/components/form/EntityForm';
 import { userName } from '@/domain/state';
 import type { EntityDataMap, EntityKey, Rec } from '@/domain/types';
@@ -19,7 +30,11 @@ export interface EntitySectionProps<K extends EntityKey> {
   defaults: () => EntityDataMap[K];
   renderForm: (props: EntityFormProps<EntityDataMap[K]> & { recordId?: string }) => ReactNode;
   /** Cross-record validation; return an error message to block saving. */
-  validate?: (data: EntityDataMap[K], recordId: string | undefined, all: Rec<EntityDataMap[K]>[]) => string | null;
+  validate?: (
+    data: EntityDataMap[K],
+    recordId: string | undefined,
+    all: Rec<EntityDataMap[K]>[],
+  ) => string | null;
   /** Transform before saving (e.g. computed fields). */
   beforeSave?: (data: EntityDataMap[K], recordId: string | undefined) => EntityDataMap[K];
   modalSize?: 'sm' | 'md' | 'lg' | 'xl';
@@ -33,7 +48,20 @@ export interface EntitySectionProps<K extends EntityKey> {
  * Seeded records are view-only; nothing can be deleted (setup only).
  */
 export function EntitySection<K extends EntityKey>(props: EntitySectionProps<K>) {
-  const { entity, title, description, singular, columns, defaults, renderForm, validate, beforeSave, modalSize = 'md', emptyHint, headerExtra } = props;
+  const {
+    entity,
+    title,
+    description,
+    singular,
+    columns,
+    defaults,
+    renderForm,
+    validate,
+    beforeSave,
+    modalSize = 'md',
+    emptyHint,
+    headerExtra,
+  } = props;
   const { editable } = useStep();
   const allRows = useRecords(entity) as Rec<EntityDataMap[K]>[];
   const rows = props.rows ?? allRows;
@@ -81,9 +109,17 @@ export function EntitySection<K extends EntityKey>(props: EntitySectionProps<K>)
             </Badge>
           )}
           {canEdit ? (
-            <IconButton icon="pencil" label={`Edit ${singular.toLowerCase()}`} onClick={() => setMode({ kind: 'edit', id: r.id })} />
+            <IconButton
+              icon="pencil"
+              label={`Edit ${singular.toLowerCase()}`}
+              onClick={() => setMode({ kind: 'edit', id: r.id })}
+            />
           ) : (
-            <IconButton icon="eye" label={`View ${singular.toLowerCase()}`} onClick={() => setMode({ kind: 'view', id: r.id })} />
+            <IconButton
+              icon="eye"
+              label={`View ${singular.toLowerCase()}`}
+              onClick={() => setMode({ kind: 'view', id: r.id })}
+            />
           )}
         </div>
       );
@@ -122,13 +158,20 @@ export function EntitySection<K extends EntityKey>(props: EntitySectionProps<K>)
         onClose={close}
         size={modalSize}
         title={
-          mode?.kind === 'create' ? `Add ${singular.toLowerCase()}` : mode?.kind === 'edit' ? `Edit ${singular.toLowerCase()}` : singular
+          mode?.kind === 'create'
+            ? `Add ${singular.toLowerCase()}`
+            : mode?.kind === 'edit'
+              ? `Edit ${singular.toLowerCase()}`
+              : singular
         }
       >
         {mode && (
           <div className="flex flex-col gap-4">
             {mode.kind === 'view' && current?.origin === 'seed' && (
-              <Alert tone="info">System records come with every new account and are read-only during onboarding, you can modify them on the app.</Alert>
+              <Alert tone="info">
+                System records come with every new account and are read-only during onboarding, you can modify
+                them on the app.
+              </Alert>
             )}
             {renderForm({
               initial: current ? current.data : defaults(),
@@ -147,7 +190,7 @@ export function EntitySection<K extends EntityKey>(props: EntitySectionProps<K>)
 /** Helper for unique-name validation. */
 export const uniqueName =
   <T,>(get: (d: T) => string, label = 'name') =>
-    (data: T, id: string | undefined, all: Rec<T>[]) =>
-      all.some((r) => r.id !== id && get(r.data).trim().toLowerCase() === get(data).trim().toLowerCase())
-        ? `Another record already uses this ${label}.`
-        : null;
+  (data: T, id: string | undefined, all: Rec<T>[]) =>
+    all.some((r) => r.id !== id && get(r.data).trim().toLowerCase() === get(data).trim().toLowerCase())
+      ? `Another record already uses this ${label}.`
+      : null;

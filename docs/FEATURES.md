@@ -37,7 +37,6 @@ Route prefixes below are the paths as each service sees them. Nginx adds `/api/v
 | 23 | **Incident reports** | Incidents with areas, locations, attachments, statements, internal notes, a shared view, device state, export, and alerts with alert settings. Includes the draft-reminder and alert crons | Master, Notification, Cronjobs | `/incident/` (46 routes); Notification `/incident-push`; Cronjobs `incidentAlertCron`, `incidentDraftReminderCron` | Incident Reports |
 | 24 | **Announcements** | Create and configure announcements targeted by location, job type and employee. Includes scheduled sending | Notification, Cronjobs | `/announcement`, `/announcementList` | Configurations (announcement permissions) |
 | 25 | **Notifications** | In-app notification list, read state and count. Push (Firebase), email (SendGrid) and SMS (Twilio) through a notification queue, plus per-employee preferences | Notification, Cronjobs | `/notification`, `/read`, `/get-count`, `/send` (service-to-service) | — |
-| 26 | **Automations** | Rule-based notification triggers with a run log | Notification, Cronjobs | `/automate/` | Company Account (`Manage_Automations`) |
 | 27 | **Chat** | TalkJS conversations: create, edit and delete them, add users, list tenant users | Training, Authentication | `/chat/` | — |
 | 28 | **Roles & permissions** | Role CRUD, role-permission mapping, module-permission tree | Master | `/roles`, `/role`, `/module-permission` | Role Management |
 | 29 | **System management (master data)** | Job types, locations, facility areas, task types, relations, departments, plus country, state and city lookups | Master | `/jobtype`, `/locations`, `/facility-area`, `/tasktype`, `/relation`, `/departments`, `/country`, `/state`, `/city` | Master Management |
@@ -67,7 +66,6 @@ These are registered in each service's `config/cronjobs.js` and support the feat
 |---|---|
 | `cronFunction` | Status updates (Cronjobs) |
 | `notificationCron` | Notifications (#25). Registered in 2 services |
-| `automationCron` | Automations (#26) |
 | `incidentAlertCron`, `incidentDraftReminderCron` | Incident reports (#23) |
 | `certificateCronFunction` | Certificates (#10) |
 | `competitionCompletionCron` | Competitions (#16) |
@@ -83,7 +81,7 @@ These are registered in each service's `config/cronjobs.js` and support the feat
 
 - **Health checks**: `/health-check` on every service.
 - **Cache refill**: Master `/refill-cache`, `/refill-master-cache`, `/refill-tenant-cache` (Redis).
-- **Service-to-service endpoints**: Notification `/send` and `/automate/trigger-cron`, plus Training `/employee/checkin|checkout|add-import`, gated by `hasServiceKey`. Also Master internal routes gated by `internalServiceKey`.
+- **Service-to-service endpoints**: Notification `/send`, plus Training `/employee/checkin|checkout|add-import`, gated by `hasServiceKey`. Also Master internal routes gated by `internalServiceKey`.
 - **Payment event publishing**: `paymentevents/publish-event`.
 
 ## Tenant permission modules

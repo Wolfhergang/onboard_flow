@@ -25,8 +25,16 @@ export function FeedbackStep() {
         value={cat}
         onChange={setCat}
         tabs={[
-          { value: 'Manager', label: 'About manager', badge: <Badge>{all.filter((r) => r.data.category === 'Manager').length}</Badge> },
-          { value: 'Location', label: 'About location', badge: <Badge>{all.filter((r) => r.data.category === 'Location').length}</Badge> },
+          {
+            value: 'Manager',
+            label: 'About manager',
+            badge: <Badge>{all.filter((r) => r.data.category === 'Manager').length}</Badge>,
+          },
+          {
+            value: 'Location',
+            label: 'About location',
+            badge: <Badge>{all.filter((r) => r.data.category === 'Location').length}</Badge>,
+          },
         ]}
       />
       <EntitySection
@@ -44,31 +52,47 @@ export function FeedbackStep() {
           sequence: Math.max(0, ...rows.map((r) => r.data.sequence)) + 1,
         })}
         validate={(d, id) =>
-          rows.some((r) => r.id !== id && r.data.question.trim().toLowerCase() === d.question.trim().toLowerCase())
+          rows.some(
+            (r) => r.id !== id && r.data.question.trim().toLowerCase() === d.question.trim().toLowerCase(),
+          )
             ? 'This question already exists.'
             : null
         }
         columns={[
           { key: 's', header: '#', render: (r) => r.data.sequence },
-          { key: 'q', header: 'Question', render: (r) => <span className="font-medium">{r.data.question}</span> },
+          {
+            key: 'q',
+            header: 'Question',
+            render: (r) => <span className="font-medium">{r.data.question}</span>,
+          },
           ...(cat === 'Location'
             ? [
                 {
                   key: 'l',
                   header: 'Locations',
                   render: (r: (typeof rows)[number]) =>
-                    r.data.locationIds.map((id) => locationOptions.find((o) => o.value === id)?.label).join(', '),
+                    r.data.locationIds
+                      .map((id) => locationOptions.find((o) => o.value === id)?.label)
+                      .join(', '),
                 },
               ]
             : []),
-          { key: 'r', header: 'Required', render: (r) => (r.data.isRequired ? <Badge tone="primary">Required</Badge> : 'Optional') },
+          {
+            key: 'r',
+            header: 'Required',
+            render: (r) => (r.data.isRequired ? <Badge tone="primary">Required</Badge> : 'Optional'),
+          },
         ]}
         renderForm={({ recordId: _r, ...p }) => (
           <EntityForm<FeedbackQuestionData> schema={feedbackQuestionSchema} {...p}>
             <TextField name="question" label="Question" required maxLength={155} />
-            {cat === 'Location' && <MultiSelectField name="locationIds" label="Locations" required options={locationOptions} />}
+            {cat === 'Location' && (
+              <MultiSelectField name="locationIds" label="Locations" required options={locationOptions} />
+            )}
             <CheckboxField name="isRequired" label="Required" />
-            <p className="text-xs text-gs-medium">Answers use a fixed 5-star scale (Very Unsatisfied … Very Satisfied).</p>
+            <p className="text-xs text-gs-medium">
+              Answers use a fixed 5-star scale (Very Unsatisfied … Very Satisfied).
+            </p>
           </EntityForm>
         )}
       />
@@ -79,7 +103,12 @@ export function FeedbackStep() {
             <SortableList
               items={rows}
               getId={(r) => r.id}
-              onReorder={(next) => patchRecords('feedbackQuestions', next.map((r, i) => ({ id: r.id, data: { sequence: i + 1 } })))}
+              onReorder={(next) =>
+                patchRecords(
+                  'feedbackQuestions',
+                  next.map((r, i) => ({ id: r.id, data: { sequence: i + 1 } })),
+                )
+              }
               renderItem={(r) => <span className="text-sm">{r.data.question}</span>}
             />
           </div>

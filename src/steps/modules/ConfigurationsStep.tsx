@@ -83,11 +83,14 @@ function toForm(c: Record<string, string>): ConfigForm {
 function fromForm(f: ConfigForm): Record<string, string> {
   const { time_format, deduct_enabled, extra_enabled, ...rest } = f;
   const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(rest)) out[k] = typeof v === 'boolean' ? (v ? '1' : '0') : Array.isArray(v) ? v.join(',') : String(v);
+  for (const [k, v] of Object.entries(rest))
+    out[k] = typeof v === 'boolean' ? (v ? '1' : '0') : Array.isArray(v) ? v.join(',') : String(v);
   out.date_time_format = `${f.date_format} ${time_format}`;
   out.deduct_points_for_negative_performance = deduct_enabled ? 'Yes' : 'No';
   out.deduct_points = deduct_enabled ? String(f.deduct_points) : '1';
-  out.additional_points_for_points_calculation = extra_enabled ? String(f.additional_points_for_points_calculation) : '0';
+  out.additional_points_for_points_calculation = extra_enabled
+    ? String(f.additional_points_for_points_calculation)
+    : '0';
   return out;
 }
 
@@ -104,7 +107,8 @@ export function ConfigurationsStep() {
   const reset = () => setFormKey((k) => k + 1);
 
   const opts = (xs: (string | number)[]) => xs.map((x) => ({ value: x, label: String(x) }));
-  const times = (pairs: [string, string][]) => pairs.map(([name, label]) => <TimeField key={name} name={name} label={label} required />);
+  const times = (pairs: [string, string][]) =>
+    pairs.map(([name, label]) => <TimeField key={name} name={name} label={label} required />);
 
   return (
     <Card>
@@ -113,7 +117,11 @@ export function ConfigurationsStep() {
         description="Defaults come from the platform. Adjust them to your company before people start using the features."
         actions={
           <>
-            {updatedBy ? <Badge tone="primary">Saved by {userName(userById(updatedBy))}</Badge> : <Badge>Platform defaults</Badge>}
+            {updatedBy ? (
+              <Badge tone="primary">Saved by {userName(userById(updatedBy))}</Badge>
+            ) : (
+              <Badge>Platform defaults</Badge>
+            )}
           </>
         }
       />
@@ -140,7 +148,12 @@ export function ConfigurationsStep() {
                 <FormSection title="Time zone">
                   <FormGrid cols={3}>
                     <SelectField name="time_zone" label="Time zone" required options={TIME_ZONES} />
-                    <SelectField name="date_format" label="Date format" required options={opts(DATE_FORMATS)} />
+                    <SelectField
+                      name="date_format"
+                      label="Date format"
+                      required
+                      options={opts(DATE_FORMATS)}
+                    />
                     <SelectField
                       name="time_format"
                       label="Time format"
@@ -153,22 +166,53 @@ export function ConfigurationsStep() {
                   </FormGrid>
                 </FormSection>
 
-                <FormSection title="Points calculation" description="How team members earn and lose points every day.">
+                <FormSection
+                  title="Points calculation"
+                  description="How team members earn and lose points every day."
+                >
                   <FormGrid cols={3}>
-                    <NumberField name="points_for_positive_performance" label="Earning points" required min={1} max={9} hint="1–9 points for positive performance" />
+                    <NumberField
+                      name="points_for_positive_performance"
+                      label="Earning points"
+                      required
+                      min={1}
+                      max={9}
+                      hint="1–9 points for positive performance"
+                    />
                     <TimeField name="cron_points_calculation" label="Calculation time" required />
                   </FormGrid>
                   <FormGrid>
                     <div className="flex flex-col gap-3">
-                      <SwitchField name="deduct_enabled" label="Losing points" description="Deduct points for negative performance." />
-                      {deduct && <NumberField name="deduct_points" label="Points to deduct" required min={1} max={9} />}
+                      <SwitchField
+                        name="deduct_enabled"
+                        label="Losing points"
+                        description="Deduct points for negative performance."
+                      />
+                      {deduct && (
+                        <NumberField name="deduct_points" label="Points to deduct" required min={1} max={9} />
+                      )}
                     </div>
                     <div className="flex flex-col gap-3">
-                      <SwitchField name="extra_enabled" label="Award extra points" description="Extra points above a score threshold." />
+                      <SwitchField
+                        name="extra_enabled"
+                        label="Award extra points"
+                        description="Extra points above a score threshold."
+                      />
                       {extra && (
                         <FormGrid>
-                          <SelectField name="threshold_score_for_points_calculation" label="Extra point threshold" required options={opts(EXTRA_POINT_THRESHOLDS)} />
-                          <NumberField name="additional_points_for_points_calculation" label="Extra points" required min={1} max={999} />
+                          <SelectField
+                            name="threshold_score_for_points_calculation"
+                            label="Extra point threshold"
+                            required
+                            options={opts(EXTRA_POINT_THRESHOLDS)}
+                          />
+                          <NumberField
+                            name="additional_points_for_points_calculation"
+                            label="Extra points"
+                            required
+                            min={1}
+                            max={999}
+                          />
                         </FormGrid>
                       )}
                     </div>
@@ -184,7 +228,11 @@ export function ConfigurationsStep() {
                       ['cron_points_notification', 'Daily score & level updates'],
                     ])}
                   </FormGrid>
-                  <SwitchField name="notification_mail_all_users" label="Send notification mails to all users" description="Including users who have not accepted their invitation yet." />
+                  <SwitchField
+                    name="notification_mail_all_users"
+                    label="Send notification mails to all users"
+                    description="Including users who have not accepted their invitation yet."
+                  />
                 </FormSection>
 
                 <FormSection title="Report notifications" description="Digest delivery times.">
@@ -201,14 +249,24 @@ export function ConfigurationsStep() {
                       ['cron_report_submission', 'Daily report'],
                       ['cron_360feedback_report_submission', '360 feedback report'],
                     ])}
-                    <SelectField name="receive_360feedback_report_on" label="Receive 360 feedback report on" required options={opts(WEEKDAYS)} />
+                    <SelectField
+                      name="receive_360feedback_report_on"
+                      label="Receive 360 feedback report on"
+                      required
+                      options={opts(WEEKDAYS)}
+                    />
                   </FormGrid>
                 </FormSection>
 
                 <FormSection title="Announcements">
                   <FormGrid cols={3}>
                     <TimeField name="cron_announcement" label="Announcement time" required />
-                    <SelectField name="cron_announcement_on" label="Receive announcements on" required options={opts(WEEKDAYS)} />
+                    <SelectField
+                      name="cron_announcement_on"
+                      label="Receive announcements on"
+                      required
+                      options={opts(WEEKDAYS)}
+                    />
                   </FormGrid>
                 </FormSection>
 
@@ -219,7 +277,10 @@ export function ConfigurationsStep() {
                       label="Pending interaction period"
                       required
                       numeric
-                      options={PENDING_INTERACTION_PERIODS.map((d) => ({ value: d, label: `${d} day${d > 1 ? 's' : ''}` }))}
+                      options={PENDING_INTERACTION_PERIODS.map((d) => ({
+                        value: d,
+                        label: `${d} day${d > 1 ? 's' : ''}`,
+                      }))}
                     />
                     <TimeField name="cron_checkin" label="Check-in duration" required />
                   </FormGrid>
@@ -230,7 +291,11 @@ export function ConfigurationsStep() {
                 </FormSection>
 
                 <FormSection title="Note notifications" description="Roles notified when a note is added.">
-                  <MultiSelectField name="note_notification_roles" label="Notify other users" options={roleOptions} />
+                  <MultiSelectField
+                    name="note_notification_roles"
+                    label="Notify other users"
+                    options={roleOptions}
+                  />
                 </FormSection>
               </div>
             );

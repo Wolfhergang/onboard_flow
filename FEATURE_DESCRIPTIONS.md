@@ -91,7 +91,7 @@ Feature numbers (#n) match the rows in [`docs/FEATURES.md`](docs/FEATURES.md). *
 ## Communication
 
 **Group (current):** Getting information to people.
-**Group (suggested):** Reach the right people at the right time, by hand or automatically.
+**Group (suggested):** Reach the right people at the right time.
 
 ### #24 Announcements
 
@@ -104,12 +104,6 @@ Feature numbers (#n) match the rows in [`docs/FEATURES.md`](docs/FEATURES.md). *
 - **Current:** In-app, push, email and SMS notifications.
 - **Suggested:** Keep team members informed through in-app alerts, mobile push, email and SMS. Each person chooses which channels they want.
 - **Setup steps:** none (core only)
-
-### #26 Automations
-
-- **Current:** Rule-based triggers that act on events.
-- **Suggested:** Set up "when this happens, do that" rules. For example, on a birthday, work anniversary, level-up or competition win, send an email, SMS or push notification, make an announcement, create a task or award points. A log records every run.
-- **Setup steps:** Automations (also depends on the Skills, Levels and Note/Task types steps when they are part of onboarding)
 
 ---
 
@@ -216,15 +210,15 @@ Feature numbers (#n) match the rows in [`docs/FEATURES.md`](docs/FEATURES.md). *
 
 These are left out of the picker (always on, feature-flagged, out of scope, or no route). Suggested descriptions are here in case they are added later.
 
-| # | Feature | Why excluded | Suggested description |
-|---|---|---|---|
-| 1 | Authentication & account access | Always on | Sign in securely, reset forgotten passwords and switch between admin and team member views. |
-| 9 | Configurable rating scale (grades) | Feature-flagged | Choose how many levels your rating scale has and how much each level is worth when scoring skills and feedback. |
-| 21 | Report cards | Out of scope | A summary card for each team member with drill-down into the details behind each score. |
-| 23 | Incident reports | Feature-flagged | Log workplace incidents with location, area, photos and statements, and alert the right people straight away. |
-| 27 | Chat | Feature-flagged | Message team members directly or in group conversations inside the app. |
-| 30 | Scheduling integration (When I Work) | Out of scope | Connect When I Work to sync team members, locations and shifts, and clock in and out from your schedule. |
-| 32 | Resources | No route | A library of documents and links your team can refer to, organised alongside the skills they support. |
-| 33 | Subscriptions & billing | Billing | Manage your OneTeam360 plan, payment methods and invoices. |
-| 34 | Public API exposure | API | Generate API keys so your own systems can connect to OneTeam360. |
-| 35 | Bug & mobile crash reports | Internal | Automatically send error and crash details to the OneTeam360 team so issues get fixed faster. |
+| #   | Feature                              | Why excluded    | Suggested description                                                                                           |
+| --- | ------------------------------------ | --------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1   | Authentication & account access      | Always on       | Sign in securely, reset forgotten passwords and switch between admin and team member views.                     |
+| 9   | Configurable rating scale (grades)   | Feature-flagged | Choose how many levels your rating scale has and how much each level is worth when scoring skills and feedback. |
+| 21  | Report cards                         | Out of scope    | A summary card for each team member with drill-down into the details behind each score.                         |
+| 23  | Incident reports                     | Feature-flagged | Log workplace incidents with location, area, photos and statements, and alert the right people straight away.   |
+| 27  | Chat                                 | Feature-flagged | Message team members directly or in group conversations inside the app.                                         |
+| 30  | Scheduling integration (When I Work) | Out of scope    | Connect When I Work to sync team members, locations and shifts, and clock in and out from your schedule.        |
+| 32  | Resources                            | No route        | A library of documents and links your team can refer to, organised alongside the skills they support.           |
+| 33  | Subscriptions & billing              | Billing         | Manage your OneTeam360 plan, payment methods and invoices.                                                      |
+| 34  | Public API exposure                  | API             | Generate API keys so your own systems can connect to OneTeam360.                                                |
+| 35  | Bug & mobile crash reports           | Internal        | Automatically send error and crash details to the OneTeam360 team so issues get fixed faster.                   |

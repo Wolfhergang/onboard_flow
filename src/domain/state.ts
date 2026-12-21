@@ -1,10 +1,5 @@
 import { STEPS } from './catalog/steps';
-import {
-  SEED_INTERACTION_FACTORS,
-  SEED_LEVELS,
-  SEED_NOTE_TYPES,
-  SEED_ROLES,
-} from './seed/generated';
+import { SEED_INTERACTION_FACTORS, SEED_LEVELS, SEED_NOTE_TYPES, SEED_ROLES } from './seed/generated';
 import { DEFAULT_ACCOUNT_CONFIG, SEED_TASK_TYPES } from './seed/static';
 import type { RecordsState, Rec, StepId, StepState, User } from './types';
 
@@ -99,12 +94,13 @@ export function createInitialData(): OnboardingData {
       ),
       certificateTypes: [],
       noteTypes: SEED_NOTE_TYPES.map(({ id, ...data }) => seedRec('noteType', id, data)),
-      taskTypes: SEED_TASK_TYPES.map((t) => seedRec('taskType', t.id, { name: t.name, description: t.description })),
+      taskTypes: SEED_TASK_TYPES.map((t) =>
+        seedRec('taskType', t.id, { name: t.name, description: t.description }),
+      ),
       reports: [],
       feedbackQuestions: [],
       competitions: [],
       announcements: [],
-      automations: [],
     },
     config: { ...DEFAULT_ACCOUNT_CONFIG },
   };

@@ -1,5 +1,12 @@
 import { EntityForm, FormGrid } from '@/components/form/EntityForm';
-import { DateField, DualListField, FileField, MultiSelectField, TextAreaField, TextField } from '@/components/form/fields';
+import {
+  DateField,
+  DualListField,
+  FileField,
+  MultiSelectField,
+  TextAreaField,
+  TextField,
+} from '@/components/form/fields';
 import { Badge } from '@/components/ui';
 import { competitionSchema } from '@/domain/schemas';
 import type { CompetitionData } from '@/domain/types';
@@ -30,7 +37,11 @@ export function CompetitionsStep() {
       })}
       validate={uniqueName((d: CompetitionData) => d.name)}
       columns={[
-        { key: 'n', header: 'Competition', render: (r) => <span className="font-medium">{r.data.name}</span> },
+        {
+          key: 'n',
+          header: 'Competition',
+          render: (r) => <span className="font-medium">{r.data.name}</span>,
+        },
         { key: 'd', header: 'Dates', render: (r) => `${r.data.startDate} → ${r.data.endDate}` },
         { key: 'p', header: 'Participants', render: (r) => <Badge>{r.data.employeeIds.length}</Badge> },
       ]}
@@ -45,7 +56,12 @@ export function CompetitionsStep() {
           <FileField name="banner" label="Competition image" accept="image/png,image/jpeg" maxSizeMb={5} />
           <FormGrid>
             <MultiSelectField name="locationIds" label="Locations" required options={locationOptions} />
-            <MultiSelectField name="jobTypeIds" label="Job types" options={jobTypeOptions} placeholder="All job types" />
+            <MultiSelectField
+              name="jobTypeIds"
+              label="Job types"
+              options={jobTypeOptions}
+              placeholder="All job types"
+            />
           </FormGrid>
           <DualListField name="employeeIds" label="Participants" required options={people} />
         </EntityForm>

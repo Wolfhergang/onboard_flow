@@ -18,27 +18,22 @@ export function suggestedOrder(derived: StepId[]): StepId[] {
   const out: StepId[] = [];
   const visit = (id: StepId) => {
     if (out.includes(id)) return;
-    dependenciesOf(id, derived).forEach(visit);
+    dependenciesOf(id).forEach(visit);
     out.push(id);
   };
   derived.forEach(visit);
   return out;
 }
 
-/** Effective prerequisites of a step given the derived set. */
-export function dependenciesOf(stepId: StepId, derived: StepId[]): StepId[] {
-  const def = STEP_BY_ID[stepId];
-  const conditional = (def.conditionalDeps ?? []).filter((d) => derived.includes(d));
-  return [...def.deps, ...conditional];
-}
+/** Prerequisites of a step. */
+export const dependenciesOf = (stepId: StepId): StepId[] => STEP_BY_ID[stepId].deps;
 
 export const isCompleted = (data: Pick<OnboardingData, 'stepState'>, stepId: StepId) =>
   Boolean(data.stepState[stepId]?.completedAt);
 
 /** Prerequisites that are not complete yet (empty = not blocked). */
-export function blockingSteps(data: Pick<OnboardingData, 'stepState' | 'selectedFeatureIds'>, stepId: StepId) {
-  const derived = deriveSteps(data.selectedFeatureIds);
-  return dependenciesOf(stepId, derived).filter((d) => !isCompleted(data, d));
+export function blockingSteps(data: Pick<OnboardingData, 'stepState'>, stepId: StepId) {
+  return dependenciesOf(stepId).filter((d) => !isCompleted(data, d));
 }
 
 export function hasOnboardingData(data: OnboardingData, stepId: StepId): boolean {
@@ -60,14 +55,18 @@ export function canEditStep(data: OnboardingData, stepId: StepId) {
 export type CompleteCheck = { ok: true } | { ok: false; reason: string };
 
 export function canCompleteStep(data: OnboardingData, stepId: StepId): CompleteCheck {
-  if (!deriveSteps(data.selectedFeatureIds).includes(stepId)) return { ok: false, reason: 'Step is not part of this onboarding.' };
+  if (!deriveSteps(data.selectedFeatureIds).includes(stepId))
+    return { ok: false, reason: 'Step is not part of this onboarding.' };
   if (isCompleted(data, stepId)) return { ok: false, reason: 'Step is already completed.' };
   const blocking = blockingSteps(data, stepId);
   if (blocking.length)
     return { ok: false, reason: `Waiting on ${blocking.map((b) => STEP_BY_ID[b].title).join(', ')}.` };
   const def = STEP_BY_ID[stepId];
   if (def.minRecords && def.entities.reduce((n, e) => n + data.records[e].length, 0) < def.minRecords)
-    return { ok: false, reason: `Add at least ${def.minRecords} ${def.minRecords === 1 ? 'record' : 'records'} before completing this step.` };
+    return {
+      ok: false,
+      reason: `Add at least ${def.minRecords} ${def.minRecords === 1 ? 'record' : 'records'} before completing this step.`,
+    };
   return { ok: true };
 }
 

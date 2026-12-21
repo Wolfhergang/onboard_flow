@@ -16,7 +16,8 @@ import {
 } from './derive';
 
 const complete = (d: OnboardingData, ...ids: StepId[]) => {
-  for (const id of ids) d.stepState[id] = { ...d.stepState[id], completedAt: '2026-01-01', completedBy: 'user-admin' };
+  for (const id of ids)
+    d.stepState[id] = { ...d.stepState[id], completedAt: '2026-01-01', completedBy: 'user-admin' };
   return d;
 };
 
@@ -49,15 +50,6 @@ describe('droppedSteps', () => {
 });
 
 describe('dependencies', () => {
-  it('automations depend on skills/levels/note types only when derived', () => {
-    expect(dependenciesOf('automations', deriveSteps([26]))).toEqual([]);
-    expect(dependenciesOf('automations', deriveSteps([26, 5, 14, 12]))).toEqual([
-      'skills',
-      'levelsFactors',
-      'noteTaskTypes',
-    ]);
-  });
-
   it('blocks until prerequisites are complete', () => {
     const d = createInitialData();
     d.selectedFeatureIds = [16];
@@ -74,7 +66,13 @@ describe('status & access', () => {
   it('in_progress once onboarding data exists, completed after completion', () => {
     const d = createInitialData();
     expect(stepStatus(d, 'locations')).toBe('available');
-    d.records.locations.push({ id: 'l1', origin: 'onboarding', createdBy: 'user-admin', createdAt: '', data: {} as never });
+    d.records.locations.push({
+      id: 'l1',
+      origin: 'onboarding',
+      createdBy: 'user-admin',
+      createdAt: '',
+      data: {} as never,
+    });
     expect(stepStatus(d, 'locations')).toBe('in_progress');
     complete(d, 'locations');
     expect(stepStatus(d, 'locations')).toBe('completed');
@@ -102,7 +100,13 @@ describe('status & access', () => {
       ok: false,
       reason: 'Add at least 1 record before completing this step.',
     });
-    d.records.locations.push({ id: 'l1', origin: 'onboarding', createdBy: 'user-admin', createdAt: '', data: {} as never });
+    d.records.locations.push({
+      id: 'l1',
+      origin: 'onboarding',
+      createdBy: 'user-admin',
+      createdAt: '',
+      data: {} as never,
+    });
     expect(canCompleteStep(d, 'locations').ok).toBe(true);
     // Steps outside the derived set can't be completed
     expect(canCompleteStep(d, 'skills').ok).toBe(false);
@@ -123,10 +127,10 @@ describe('status & access', () => {
   });
 
   it('suggested order puts every prerequisite before the step that needs it', () => {
-    const derived: StepId[] = ['automations', 'competitions', 'skills', 'levelsFactors', 'locations', 'jobTypes', 'roles'];
+    const derived: StepId[] = ['competitions', 'skills', 'levelsFactors', 'locations', 'jobTypes', 'roles'];
     const order = suggestedOrder(derived);
     expect(order).toHaveLength(derived.length);
     for (const id of order)
-      for (const dep of dependenciesOf(id, derived)) expect(order.indexOf(dep)).toBeLessThan(order.indexOf(id));
+      for (const dep of dependenciesOf(id)) expect(order.indexOf(dep)).toBeLessThan(order.indexOf(id));
   });
 });

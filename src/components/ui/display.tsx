@@ -3,10 +3,20 @@ import type { ComponentProps, ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
 
 export function Card({ className, ...rest }: ComponentProps<'div'>) {
-  return <div className={clsx('rounded-lg border border-gs-lightest bg-white shadow-sm', className)} {...rest} />;
+  return (
+    <div className={clsx('rounded-lg border border-gs-lightest bg-white shadow-sm', className)} {...rest} />
+  );
 }
 
-export function CardHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
+export function CardHeader({
+  title,
+  description,
+  actions,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+}) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gs-lightest px-5 py-4">
       <div>
@@ -28,9 +38,25 @@ const TONES: Record<Tone, string> = {
   error: 'bg-error-light text-error-dark',
 };
 
-export function Badge({ tone = 'neutral', icon, children, className }: { tone?: Tone; icon?: IconName; children: ReactNode; className?: string }) {
+export function Badge({
+  tone = 'neutral',
+  icon,
+  children,
+  className,
+}: {
+  tone?: Tone;
+  icon?: IconName;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <span className={clsx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap', TONES[tone], className)}>
+    <span
+      className={clsx(
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+        TONES[tone],
+        className,
+      )}
+    >
       {icon && <Icon name={icon} className="h-3 w-3" />}
       {children}
     </span>
@@ -39,8 +65,17 @@ export function Badge({ tone = 'neutral', icon, children, className }: { tone?: 
 
 export function ProgressBar({ value, className }: { value: number; className?: string }) {
   return (
-    <div className={clsx('h-2 w-full overflow-hidden rounded-full bg-gs-lightest', className)} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+    <div
+      className={clsx('h-2 w-full overflow-hidden rounded-full bg-gs-lightest', className)}
+      role="progressbar"
+      aria-valuenow={value}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      <div
+        className="h-full rounded-full bg-primary transition-all"
+        style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
+      />
     </div>
   );
 }
@@ -85,7 +120,17 @@ export function AvatarStack({ names, max = 4 }: { names: string[]; max?: number 
   );
 }
 
-export function EmptyState({ icon = 'sparkles', title, description, action }: { icon?: IconName; title: ReactNode; description?: ReactNode; action?: ReactNode }) {
+export function EmptyState({
+  icon = 'sparkles',
+  title,
+  description,
+  action,
+}: {
+  icon?: IconName;
+  title: ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
+}) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-10 text-center">
       <span className="rounded-full bg-primary-soft p-3 text-primary-variant">
@@ -109,7 +154,17 @@ export function Tooltip({ content, children }: { content: ReactNode; children: R
   );
 }
 
-export function Alert({ tone = 'info', title, children, icon }: { tone?: Exclude<Tone, 'neutral' | 'primary'>; title?: ReactNode; children?: ReactNode; icon?: IconName }) {
+export function Alert({
+  tone = 'info',
+  title,
+  children,
+  icon,
+}: {
+  tone?: Exclude<Tone, 'neutral' | 'primary'>;
+  title?: ReactNode;
+  children?: ReactNode;
+  icon?: IconName;
+}) {
   const map = {
     info: 'border-info-light bg-info-light/40 text-info-dark',
     success: 'border-success-light bg-success-light/40 text-success-dark',
@@ -118,7 +173,10 @@ export function Alert({ tone = 'info', title, children, icon }: { tone?: Exclude
   } as const;
   const defaultIcon: IconName = tone === 'success' ? 'check' : tone === 'info' ? 'info' : 'warning';
   return (
-    <div className={clsx('flex gap-3 rounded-md border px-4 py-3 text-sm', map[tone])} role={tone === 'error' ? 'alert' : 'status'}>
+    <div
+      className={clsx('flex gap-3 rounded-md border px-4 py-3 text-sm', map[tone])}
+      role={tone === 'error' ? 'alert' : 'status'}
+    >
       <Icon name={icon ?? defaultIcon} className="mt-0.5 h-4 w-4 shrink-0" />
       <div>
         {title && <p className="font-semibold">{title}</p>}
@@ -135,7 +193,17 @@ export interface Column<T> {
   className?: string;
 }
 
-export function Table<T>({ columns, rows, rowKey, empty }: { columns: Column<T>[]; rows: T[]; rowKey: (r: T) => string; empty?: ReactNode }) {
+export function Table<T>({
+  columns,
+  rows,
+  rowKey,
+  empty,
+}: {
+  columns: Column<T>[];
+  rows: T[];
+  rowKey: (r: T) => string;
+  empty?: ReactNode;
+}) {
   if (!rows.length && empty) return <>{empty}</>;
   return (
     <div className="overflow-x-auto">

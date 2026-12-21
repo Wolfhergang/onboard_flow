@@ -42,7 +42,10 @@ export function SubListField<T extends { id: string }>({
           <FormField label={label} error={fieldState.error?.message}>
             {items.length === 0 ? (
               <div className="rounded-md border border-dashed border-gs-light">
-                <EmptyState title={`No ${label.toLowerCase()} yet`} description={readOnly ? undefined : 'Optional.'} />
+                <EmptyState
+                  title={`No ${label.toLowerCase()} yet`}
+                  description={readOnly ? undefined : 'Optional.'}
+                />
               </div>
             ) : (
               <SortableList
@@ -53,7 +56,11 @@ export function SubListField<T extends { id: string }>({
                 renderItem={(item, i) => (
                   <div className="flex items-center gap-2">
                     <div className="min-w-0 flex-1 text-sm">{summary(item, i)}</div>
-                    <IconButton icon={readOnly ? 'eye' : 'pencil'} label={`Edit ${singular.toLowerCase()}`} onClick={() => setEditing({ index: i, item })} />
+                    <IconButton
+                      icon={readOnly ? 'eye' : 'pencil'}
+                      label={`Edit ${singular.toLowerCase()}`}
+                      onClick={() => setEditing({ index: i, item })}
+                    />
                     {!readOnly && (
                       <IconButton
                         icon="trash"
@@ -67,7 +74,13 @@ export function SubListField<T extends { id: string }>({
             )}
             {!readOnly && (
               <div>
-                <Button variant="outline" size="sm" icon="plus" disabled={full} onClick={() => setEditing({ index: null, item: defaults() })}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  icon="plus"
+                  disabled={full}
+                  onClick={() => setEditing({ index: null, item: defaults() })}
+                >
                   Add {singular.toLowerCase()}
                 </Button>
                 {full && <span className="ml-2 text-xs text-gs-medium">Maximum of {max} reached.</span>}
@@ -87,7 +100,11 @@ export function SubListField<T extends { id: string }>({
                   submitLabel={editing.index === null ? 'Add' : 'Update'}
                   onCancel={() => setEditing(null)}
                   onSubmit={(v) => {
-                    field.onChange(editing.index === null ? [...items, v] : items.map((x, j) => (j === editing.index ? v : x)));
+                    field.onChange(
+                      editing.index === null
+                        ? [...items, v]
+                        : items.map((x, j) => (j === editing.index ? v : x)),
+                    );
                     setEditing(null);
                   }}
                 >

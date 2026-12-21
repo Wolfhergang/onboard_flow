@@ -5,7 +5,13 @@ import { STEP_BY_ID } from '@/domain/catalog/steps';
 import { canCompleteStep, deriveSteps, droppedSteps } from '@/domain/logic/derive';
 import { sendUpsert, type UpsertResult } from '@/api/upsert';
 import { buildUpsertPayload } from '@/domain/payloads';
-import { ADMIN_PLATFORM_ID, ADMIN_USER_ID, createInitialData, randomPlatformId, type OnboardingData } from '@/domain/state';
+import {
+  ADMIN_PLATFORM_ID,
+  ADMIN_USER_ID,
+  createInitialData,
+  randomPlatformId,
+  type OnboardingData,
+} from '@/domain/state';
 import type { EntityDataMap, EntityKey, StepId } from '@/domain/types';
 
 export type Result = { ok: true } | { ok: false; error: string };
@@ -23,7 +29,10 @@ export interface OnboardingActions {
   addRecord: <K extends EntityKey>(entity: K, data: EntityDataMap[K]) => string;
   updateRecord: <K extends EntityKey>(entity: K, id: string, data: EntityDataMap[K]) => Result;
   /** Bulk partial update (used for reordering). */
-  patchRecords: <K extends EntityKey>(entity: K, patches: { id: string; data: Partial<EntityDataMap[K]> }[]) => void;
+  patchRecords: <K extends EntityKey>(
+    entity: K,
+    patches: { id: string; data: Partial<EntityDataMap[K]> }[],
+  ) => void;
   saveConfig: (values: Record<string, string>) => Result;
   /** Marks the step complete, then upserts every step's stored data to the backend. */
   completeStep: (stepId: StepId) => CompleteResult;
@@ -56,7 +65,11 @@ export const useOnboarding = create<OnboardingStore>()(
           confirmedBy: s.currentUserId,
           at: confirmedAt,
           features: s.selectedFeatureIds.map((id) => ({ id, name: featureById(id)?.name })),
-          steps: deriveSteps(s.selectedFeatureIds).map((id) => ({ id, number: STEP_BY_ID[id].number, title: STEP_BY_ID[id].title })),
+          steps: deriveSteps(s.selectedFeatureIds).map((id) => ({
+            id,
+            number: STEP_BY_ID[id].number,
+            title: STEP_BY_ID[id].title,
+          })),
         });
         return { ok: true };
       },
@@ -89,7 +102,13 @@ export const useOnboarding = create<OnboardingStore>()(
       addRecord: (entity, data) => {
         const id = uid(entity);
         const s = get();
-        const rec = { id, origin: 'onboarding' as const, createdBy: s.currentUserId, createdAt: nowIso(), data };
+        const rec = {
+          id,
+          origin: 'onboarding' as const,
+          createdBy: s.currentUserId,
+          createdAt: nowIso(),
+          data,
+        };
         set({ records: { ...s.records, [entity]: [...s.records[entity], rec] } });
         return id;
       },
@@ -133,14 +152,19 @@ export const useOnboarding = create<OnboardingStore>()(
         const check = canCompleteStep(s, stepId);
         if (!check.ok) return { ok: false, error: check.reason };
         const completedAt = nowIso();
-        set({ stepState: { ...s.stepState, [stepId]: { ...s.stepState[stepId], completedAt, completedBy: s.currentUserId } } });
+        set({
+          stepState: {
+            ...s.stepState,
+            [stepId]: { ...s.stepState[stepId], completedAt, completedBy: s.currentUserId },
+          },
+        });
         // The endpoint upserts, so every completion resends all stored data (all steps, not just this one).
         return { ok: true, sync: sendUpsert(buildUpsertPayload(get(), stepId)) };
       },
     }),
     {
       name: 'ot360-onboarder',
-      version: 6,
+      version: 7,
       migrate: (persisted, version) => {
         const s = persisted as OnboardingData;
         // v3: the Team members step (and its employee records) moved to the app.
@@ -151,7 +175,9 @@ export const useOnboarding = create<OnboardingStore>()(
         // v4: users get a mock platform id.
         if (version < 4) {
           const fixed: Record<string, number> = { [ADMIN_USER_ID]: ADMIN_PLATFORM_ID };
-          s.users = s.users.map((u) => (u.platformId ? u : { ...u, platformId: fixed[u.id] ?? randomPlatformId() }));
+          s.users = s.users.map((u) =>
+            u.platformId ? u : { ...u, platformId: fixed[u.id] ?? randomPlatformId() },
+          );
         }
         // v5: step delegation was removed; drop assignees and act as the admin again.
         if (version < 5) {
@@ -160,12 +186,38 @@ export const useOnboarding = create<OnboardingStore>()(
         }
         // v6: edit locks were removed.
         if (version < 6) delete (s as unknown as Record<string, unknown>).locks;
+        // v7: automations are no longer configured in the app.
+        if (version < 7) {
+          delete (s.stepState as Record<string, unknown>).automations;
+          delete (s.records as Record<string, unknown>).automations;
+          s.selectedFeatureIds = s.selectedFeatureIds.filter((id) => id !== 26);
+        }
         return s;
       },
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => {
-        const { authenticated, users, currentUserId, selectedFeatureIds, featuresConfirmedAt, stepState, records, config, configUpdatedBy } = s;
-        return { authenticated, users, currentUserId, selectedFeatureIds, featuresConfirmedAt, stepState, records, config, configUpdatedBy };
+        const {
+          authenticated,
+          users,
+          currentUserId,
+          selectedFeatureIds,
+          featuresConfirmedAt,
+          stepState,
+          records,
+          config,
+          configUpdatedBy,
+        } = s;
+        return {
+          authenticated,
+          users,
+          currentUserId,
+          selectedFeatureIds,
+          featuresConfirmedAt,
+          stepState,
+          records,
+          config,
+          configUpdatedBy,
+        };
       },
     },
   ),
@@ -175,4 +227,5 @@ export const useOnboarding = create<OnboardingStore>()(
 export const onboardingState = () => useOnboarding.getState();
 
 // Dev convenience: inspect/drive the store from the browser console.
-if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__onboarding = useOnboarding;
+if (import.meta.env.DEV && typeof window !== 'undefined')
+  (window as unknown as Record<string, unknown>).__onboarding = useOnboarding;

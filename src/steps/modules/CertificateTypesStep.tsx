@@ -18,15 +18,27 @@ export function CertificateTypesStep() {
       validate={uniqueName((d: CertificateTypeData) => d.name)}
       columns={[
         { key: 'n', header: 'Name', render: (r) => <span className="font-medium">{r.data.name}</span> },
-        { key: 'j', header: 'Job types', render: (r) => r.data.jobTypeIds.map((id) => jobTypeOptions.find((o) => o.value === id)?.label).join(', ') },
-        { key: 'a', header: 'Auto assignment', render: (r) => (r.data.autoAssign ? <Badge tone="primary">Auto</Badge> : 'Manual') },
+        {
+          key: 'j',
+          header: 'Job types',
+          render: (r) =>
+            r.data.jobTypeIds.map((id) => jobTypeOptions.find((o) => o.value === id)?.label).join(', '),
+        },
+        {
+          key: 'a',
+          header: 'Auto assignment',
+          render: (r) => (r.data.autoAssign ? <Badge tone="primary">Auto</Badge> : 'Manual'),
+        },
       ]}
       renderForm={({ recordId: _r, ...p }) => (
         <EntityForm<CertificateTypeData> schema={certificateTypeSchema} {...p}>
           <TextField name="name" label="Name" required maxLength={55} />
           <MultiSelectField name="jobTypeIds" label="Job types" required options={jobTypeOptions} />
           <TextField name="description" label="Internal description" maxLength={155} />
-          <CheckboxField name="autoAssign" label="Auto assignment: assign this certificate to team members with these job types" />
+          <CheckboxField
+            name="autoAssign"
+            label="Auto assignment: assign this certificate to team members with these job types"
+          />
         </EntityForm>
       )}
     />

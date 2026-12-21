@@ -8,7 +8,8 @@ type Size = 'sm' | 'md';
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-primary text-white hover:bg-primary-variant disabled:bg-primary-disabled',
   secondary: 'bg-secondary text-white hover:bg-gs-medium disabled:bg-gs-light',
-  outline: 'border border-gs-light bg-white text-gs-dark hover:border-primary hover:text-primary-variant disabled:text-gs-component',
+  outline:
+    'border border-gs-light bg-white text-gs-dark hover:border-primary hover:text-primary-variant disabled:text-gs-component',
   ghost: 'text-gs-medium hover:bg-primary-soft hover:text-primary-variant disabled:text-gs-component',
   danger: 'bg-error text-white hover:bg-error-dark disabled:bg-error-light',
 };
@@ -24,7 +25,15 @@ export interface ButtonProps extends ComponentProps<'button'> {
   icon?: IconName;
 }
 
-export function Button({ variant = 'primary', size = 'md', icon, className, children, type = 'button', ...rest }: ButtonProps) {
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  icon,
+  className,
+  children,
+  type = 'button',
+  ...rest
+}: ButtonProps) {
   return (
     <button
       type={type}

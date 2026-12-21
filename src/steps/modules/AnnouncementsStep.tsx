@@ -1,5 +1,12 @@
 import { EntityForm, FormGrid, FormSection } from '@/components/form/EntityForm';
-import { DateField, DualListField, MultiSelectField, RichTextField, SwitchField, TextField } from '@/components/form/fields';
+import {
+  DateField,
+  DualListField,
+  MultiSelectField,
+  RichTextField,
+  SwitchField,
+  TextField,
+} from '@/components/form/fields';
 import { Badge } from '@/components/ui';
 import { announcementSchema } from '@/domain/schemas';
 import type { AnnouncementData } from '@/domain/types';
@@ -62,7 +69,12 @@ export function AnnouncementsStep() {
             <DateField name="startDate" label="Start date" required />
             <DateField name="endDate" label="End date" required />
             <MultiSelectField name="locationIds" label="Locations" required options={locationOptions} />
-            <MultiSelectField name="jobTypeIds" label="Job types" options={jobTypeOptions} placeholder="All job types" />
+            <MultiSelectField
+              name="jobTypeIds"
+              label="Job types"
+              options={jobTypeOptions}
+              placeholder="All job types"
+            />
           </FormGrid>
           <DualListField name="employeeIds" label="Recipients" required options={people} />
         </EntityForm>
