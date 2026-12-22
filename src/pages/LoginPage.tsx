@@ -1,27 +1,39 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { login as platformLogin } from '@/api/auth';
 import { Alert, Button, Card, FormField, Input } from '@/components/ui';
+import { useIsSignedIn } from '@/store/hooks';
 import { useOnboarding } from '@/store/onboarding';
 
-/** Mock login: any non-empty username and password sign in as the primary admin. */
+/** Signs in with the OneTeam360 login endpoint (email + password, as in the OT360 app). */
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const authenticated = useOnboarding((s) => s.authenticated);
+  const signedIn = useIsSignedIn();
   const login = useOnboarding((s) => s.login);
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string>();
 
-  if (authenticated) return <Navigate to="/" replace />;
+  if (signedIn) return <Navigate to="/" replace />;
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    if (!username.trim() || !password) return;
-    login(username.trim());
-    navigate('/', { replace: true });
+    setError(undefined);
+    if (!email.trim() || !password) return;
+    setPending(true);
+    try {
+      login(await platformLogin(email.trim(), password));
+      navigate('/', { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
@@ -38,17 +50,19 @@ export function LoginPage() {
             </span>
           </div>
           <h1 className="text-xl font-semibold text-secondary">{t('Sign in')}</h1>
+          {error && <Alert tone="error">{error}</Alert>}
           <FormField
-            label="Username"
+            label="Email"
             required
-            error={submitted && !username.trim() ? 'Enter a username.' : undefined}
+            error={submitted && !email.trim() ? 'Enter your email.' : undefined}
           >
             <Input
+              type="email"
               autoComplete="username"
               autoFocus
-              value={username}
-              invalid={submitted && !username.trim()}
-              onChange={(e) => setUsername(e.target.value)}
+              value={email}
+              invalid={submitted && !email.trim()}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </FormField>
           <FormField
@@ -64,10 +78,9 @@ export function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </FormField>
-          <Button type="submit" className="w-full justify-center">
-            {t('Sign in')}
+          <Button type="submit" className="w-full justify-center" disabled={pending}>
+            {pending ? t('Signing in…') : t('Sign in')}
           </Button>
-          <Alert tone="info">{t('Demo: any username and password sign you in as the admin.')}</Alert>
         </form>
       </Card>
     </div>

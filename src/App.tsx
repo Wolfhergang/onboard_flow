@@ -7,14 +7,15 @@ import { FeaturePickerPage } from '@/pages/FeaturePickerPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { OverviewPage } from '@/pages/OverviewPage';
 import { StepPage } from '@/pages/StepPage';
+import { useIsSignedIn } from '@/store/hooks';
 import { useOnboarding } from '@/store/onboarding';
 
 /** Signed-out users go to /login; until features are confirmed the admin only gets the features form. */
 function AuthGate() {
-  const authenticated = useOnboarding((s) => s.authenticated);
+  const signedIn = useIsSignedIn();
   const confirmed = useOnboarding((s) => Boolean(s.featuresConfirmedAt));
   const { pathname } = useLocation();
-  if (!authenticated) return <Navigate to="/login" replace />;
+  if (!signedIn) return <Navigate to="/login" replace />;
   if (!confirmed && pathname !== '/features') return <Navigate to="/features" replace />;
   return <Layout />;
 }

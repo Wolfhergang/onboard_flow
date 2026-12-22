@@ -1,9 +1,11 @@
 import clsx from 'clsx';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import { useFieldId } from './FormField';
+import { filterOptions } from './filterOptions';
 import { fieldBase, type Option } from './inputs';
+import { useDropdownMenu } from './useDropdownMenu';
 
 export function MultiSelect({
   value,
@@ -22,53 +24,21 @@ export function MultiSelect({
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const ref = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [menuStyle, setMenuStyle] = useState<CSSProperties>();
   const fid = useFieldId();
-
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (!ref.current?.contains(t) && !menuRef.current?.contains(t)) setOpen(false);
-    };
-    document.addEventListener('mousedown', onDoc);
-    return () => document.removeEventListener('mousedown', onDoc);
-  }, [open]);
-
-  // The menu is portaled to <body> with fixed positioning so it overflows any scrolling/clipping
-  // container (tables, cards, modals). It opens upwards when there's no room below.
-  useLayoutEffect(() => {
-    if (!open) return;
-    const place = () => {
-      const r = ref.current?.getBoundingClientRect();
-      if (!r) return;
-      const menuH = menuRef.current?.offsetHeight ?? 0;
-      const below = window.innerHeight - r.bottom;
-      const up = below < menuH + 8 && r.top > below;
-      setMenuStyle({
-        position: 'fixed',
-        left: r.left,
-        width: r.width,
-        ...(up ? { bottom: window.innerHeight - r.top + 4 } : { top: r.bottom + 4 }),
-      });
-    };
-    place();
-    window.addEventListener('scroll', place, true);
-    window.addEventListener('resize', place);
-    return () => {
-      window.removeEventListener('scroll', place, true);
-      window.removeEventListener('resize', place);
-    };
-  }, [open, query, options.length]);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const { anchorRef, menuRef, menuStyle } = useDropdownMenu(
+    open,
+    () => setOpen(false),
+    [query, options.length],
+    searchRef,
+  );
 
   const toggle = (v: string) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
   const selected = options.filter((o) => value.includes(String(o.value)));
-  const filtered = options.filter((o) => o.label.toLowerCase().includes(query.toLowerCase()));
+  const filtered = filterOptions(options, query);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={anchorRef} className="relative">
       <div
         id={fid}
         role="combobox"
@@ -119,13 +89,13 @@ export function MultiSelect({
         createPortal(
           <div
             ref={menuRef}
-            style={menuStyle ?? { position: 'fixed', visibility: 'hidden' }}
+            style={menuStyle}
             className="z-[55] rounded-md border border-gs-light bg-white shadow-lg"
           >
             {options.length > 6 && (
               <div className="border-b border-gs-lightest p-2">
                 <input
-                  autoFocus
+                  ref={searchRef}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search…"

@@ -7,6 +7,7 @@ export * from './inputs';
 export * from './Modal';
 export * from './MultiSelect';
 export * from './RichText';
+export * from './SearchSelect';
 export * from './SortableList';
 export * from './Tabs';
 export * from './Toaster';

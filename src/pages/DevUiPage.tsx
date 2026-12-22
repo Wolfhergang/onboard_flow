@@ -18,6 +18,7 @@ import {
   IconButton,
   Input,
   MultiSelect,
+  SearchSelect,
   ProgressBar,
   RadioGroup,
   RichText,
@@ -32,6 +33,23 @@ import {
 import { toast } from '@/store/toast';
 
 const OPTS = ['Downtown', 'Airport', 'Harbor', 'Midtown', 'University'].map((x) => ({ value: x, label: x }));
+const MANY = [
+  'Austin',
+  'Boston',
+  'Chicago',
+  'Dallas',
+  'Denver',
+  'Detroit',
+  'Houston',
+  'Los Angeles',
+  'Miami',
+  'New York',
+  'Phoenix',
+  'Portland',
+  'San Diego',
+  'San Francisco',
+  'Seattle',
+].map((x) => ({ value: x, label: x }));
 
 /** Showcase of the custom primitives (route: /dev/ui). */
 export function DevUiPage() {
@@ -41,6 +59,7 @@ export function DevUiPage() {
   const [color, setColor] = useState('#ff9b44');
   const [tab, setTab] = useState<'one' | 'two'>('one');
   const [list, setList] = useState(OPTS);
+  const [single, setSingle] = useState('');
   const [dual, setDual] = useState<string[]>([]);
   const [html, setHtml] = useState('<p>Hello <b>team</b></p>');
   const [confirm, setConfirm] = useState(false);
@@ -105,6 +124,9 @@ export function DevUiPage() {
             </FormField>
             <FormField label="Select">
               <Select options={OPTS} placeholder="Select…" />
+            </FormField>
+            <FormField label="Search select">
+              <SearchSelect value={single} onChange={(v) => setSingle(String(v))} options={MANY} />
             </FormField>
             <FormField label="Multi select">
               <MultiSelect value={multi} onChange={setMulti} options={OPTS} />

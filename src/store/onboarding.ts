@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { featureById } from '@/domain/catalog/features';
 import { STEP_BY_ID } from '@/domain/catalog/steps';
 import { canCompleteStep, deriveSteps, droppedSteps } from '@/domain/logic/derive';
+import type { Session } from '@/api/auth';
 import { sendUpsert, type UpsertResult } from '@/api/upsert';
 import { buildUpsertPayload } from '@/domain/payloads';
 import {
@@ -19,8 +20,8 @@ export type Result = { ok: true } | { ok: false; error: string };
 export type CompleteResult = { ok: true; sync: Promise<UpsertResult> } | { ok: false; error: string };
 
 export interface OnboardingActions {
-  /** Mock login: any credentials sign in as the primary admin. */
-  login: (username: string) => void;
+  /** Signs in as the primary admin, who takes the signed-in OneTeam360 user's name, email and id. */
+  login: (session: Session) => void;
   logout: () => void;
   /** Confirms the feature selection (needs at least one feature) and logs it. */
   confirmFeatures: () => Result;
@@ -38,7 +39,12 @@ export interface OnboardingActions {
   completeStep: (stepId: StepId) => CompleteResult;
 }
 
-export type OnboardingStore = OnboardingData & OnboardingActions & { authenticated: boolean };
+export type OnboardingStore = OnboardingData &
+  OnboardingActions & {
+    authenticated: boolean;
+    /** OneTeam360 session token (Bearer), from v1/authentication/login. */
+    token?: string;
+  };
 
 const uid = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 const nowIso = () => new Date().toISOString();
@@ -49,12 +55,14 @@ export const useOnboarding = create<OnboardingStore>()(
       ...createInitialData(),
       authenticated: false,
 
-      login: (username) => {
-        console.log('[onboarding] login', { username, as: ADMIN_USER_ID });
-        set({ authenticated: true, currentUserId: ADMIN_USER_ID });
+      login: (session) => {
+        const s = get();
+        const users = s.users.map((u) => (u.id === ADMIN_USER_ID ? { ...u, ...session.user } : u));
+        console.log('[onboarding] login', { as: ADMIN_USER_ID, platformId: session.user.platformId });
+        set({ authenticated: true, token: session.token, currentUserId: ADMIN_USER_ID, users });
       },
 
-      logout: () => set({ authenticated: false }),
+      logout: () => set({ authenticated: false, token: undefined }),
 
       confirmFeatures: () => {
         const s = get();
@@ -74,7 +82,8 @@ export const useOnboarding = create<OnboardingStore>()(
         return { ok: true };
       },
 
-      resetDemo: () => set({ ...createInitialData() }),
+      // Keeps the signed-in user (and the session).
+      resetDemo: () => set((s) => ({ ...createInitialData(), users: s.users })),
 
       setSelection: (featureIds) => {
         const s = get();
@@ -164,7 +173,7 @@ export const useOnboarding = create<OnboardingStore>()(
     }),
     {
       name: 'ot360-onboarder',
-      version: 9,
+      version: 10,
       migrate: (persisted, version) => {
         const s = persisted as OnboardingData;
         // v3: the Team members step (and its employee records) moved to the app.
@@ -210,12 +219,26 @@ export const useOnboarding = create<OnboardingStore>()(
               .map(({ type: _t, file: _f, ...v }) => v);
           }
         }
+        // v10: countries, states and cities come from the OneTeam360 catalogs. Ids picked from the old
+        // local mock don't exist there, so they are cleared, and the Locations step is reopened so
+        // the admin can pick them again.
+        if (version < 10) {
+          const blank = '' as unknown as number;
+          let cleared = false;
+          for (const r of s.records.locations) {
+            if (r.origin !== 'onboarding') continue;
+            r.data = { ...r.data, countryId: blank, stateId: blank, cityId: blank };
+            cleared = true;
+          }
+          if (cleared && s.stepState.locations?.completedAt) s.stepState.locations = {};
+        }
         return s;
       },
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => {
         const {
           authenticated,
+          token,
           users,
           currentUserId,
           selectedFeatureIds,
@@ -227,6 +250,7 @@ export const useOnboarding = create<OnboardingStore>()(
         } = s;
         return {
           authenticated,
+          token,
           users,
           currentUserId,
           selectedFeatureIds,

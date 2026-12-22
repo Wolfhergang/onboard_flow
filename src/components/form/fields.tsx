@@ -8,6 +8,7 @@ import {
   MultiSelect,
   RadioGroup,
   RichText,
+  SearchSelect,
   Select,
   Switch,
   Textarea,
@@ -196,6 +197,58 @@ export function SelectField({
             }}
             options={options}
             placeholder={placeholder}
+            disabled={readOnly || disabled}
+            invalid={!!fieldState.error}
+          />
+        </FormField>
+      )}
+    />
+  );
+}
+
+/** Select with a search box in its dropdown, for long lists. Stores the option's value as is. */
+export function SearchSelectField({
+  name,
+  label,
+  required,
+  hint,
+  className,
+  disabled,
+  options,
+  placeholder,
+  loading,
+  onValueChange,
+}: Base & {
+  options: Option[];
+  placeholder?: string;
+  loading?: boolean;
+  onValueChange?: (v: unknown) => void;
+}) {
+  const { control, readOnly } = useField(name);
+  return (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field, fieldState }) => (
+        <FormField
+          label={label}
+          required={required}
+          error={fieldState.error?.message}
+          hint={hint}
+          className={className}
+        >
+          <SearchSelect
+            name={field.name}
+            ref={field.ref}
+            onBlur={field.onBlur}
+            value={field.value ?? ''}
+            onChange={(v) => {
+              field.onChange(v);
+              onValueChange?.(v);
+            }}
+            options={options}
+            placeholder={placeholder}
+            loading={loading}
             disabled={readOnly || disabled}
             invalid={!!fieldState.error}
           />

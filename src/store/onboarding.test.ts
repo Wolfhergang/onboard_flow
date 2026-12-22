@@ -19,9 +19,10 @@ const loc: LocationData = {
   description: '',
   address1: '',
   address2: '',
-  countryId: 1,
-  stateId: 11,
-  cityId: 111,
+  // Canada / Alberta / Calgary in the OneTeam360 catalogs.
+  countryId: 39,
+  stateId: 872,
+  cityId: 16259,
   zip: '90001',
 };
 

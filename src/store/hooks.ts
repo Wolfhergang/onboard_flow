@@ -4,6 +4,9 @@ import { isSeedId } from '@/domain/state';
 import type { EntityKey } from '@/domain/types';
 import { useOnboarding } from './onboarding';
 
+/** Signed in with a OneTeam360 session token. */
+export const useIsSignedIn = () => useOnboarding((s) => s.authenticated && Boolean(s.token));
+
 export const useCurrentUser = () =>
   useOnboarding((s) => s.users.find((u) => u.id === s.currentUserId) ?? s.users[0]);
 

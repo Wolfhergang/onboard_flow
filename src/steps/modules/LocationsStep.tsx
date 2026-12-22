@@ -1,12 +1,73 @@
+import type { UseFormReturn } from 'react-hook-form';
 import { EntityForm, FormGrid } from '@/components/form/EntityForm';
-import { SelectField, TextField } from '@/components/form/fields';
+import { SearchSelectField, SelectField, TextField } from '@/components/form/fields';
 import { locationSchema } from '@/domain/schemas';
-import { GEO } from '@/domain/seed/static';
 import type { LocationData } from '@/domain/types';
+import { useCities, useCountries, useStates, type GeoList } from '@/store/geo';
 import { useLocationOptions } from '@/store/hooks';
 import { EntitySection, uniqueName } from '../EntitySection';
 
-const countryName = (d: LocationData) => GEO.find((c) => c.id === d.countryId);
+const geoOptions = (list: GeoList) => list.items.map((i) => ({ value: i.id, label: i.name }));
+const nameIn = (list: GeoList, id: number) => list.items.find((i) => i.id === id)?.name;
+
+/** Loading state and load error for a catalog select. */
+const geoState = (list: GeoList) => ({
+  loading: list.loading,
+  hint: list.error ? `Couldn't load the list: ${list.error}` : undefined,
+});
+
+/** "City, State, Country", with names from the catalogs. */
+function PlaceName({ data }: { data: LocationData }) {
+  const countries = useCountries();
+  const states = useStates(data.countryId);
+  const cities = useCities(data.stateId);
+  return (
+    <>
+      {[nameIn(cities, data.cityId), nameIn(states, data.stateId), nameIn(countries, data.countryId)]
+        .filter(Boolean)
+        .join(', ')}
+    </>
+  );
+}
+
+function PlaceFields({ form }: { form: UseFormReturn<LocationData> }) {
+  const countries = useCountries();
+  const states = useStates(form.watch('countryId'));
+  const cities = useCities(form.watch('stateId'));
+  return (
+    <>
+      <SearchSelectField
+        name="countryId"
+        label="Country"
+        required
+        {...geoState(countries)}
+        disabled={!countries.items.length}
+        options={geoOptions(countries)}
+        onValueChange={() => {
+          form.setValue('stateId', '' as unknown as number);
+          form.setValue('cityId', '' as unknown as number);
+        }}
+      />
+      <SearchSelectField
+        name="stateId"
+        label="State"
+        required
+        {...geoState(states)}
+        disabled={!states.items.length}
+        options={geoOptions(states)}
+        onValueChange={() => form.setValue('cityId', '' as unknown as number)}
+      />
+      <SearchSelectField
+        name="cityId"
+        label="City"
+        required
+        {...geoState(cities)}
+        disabled={!cities.items.length}
+        options={geoOptions(cities)}
+      />
+    </>
+  );
+}
 
 export const emptyLocation = (): LocationData => ({
   name: '',
@@ -41,72 +102,34 @@ export function LocationsStep() {
         {
           key: 'place',
           header: 'City',
-          render: (r) => {
-            const c = countryName(r.data);
-            const s = c?.states.find((x) => x.id === r.data.stateId);
-            const city = s?.cities.find((x) => x.id === r.data.cityId);
-            return [city?.name, s?.name, c?.name].filter(Boolean).join(', ');
-          },
+          render: (r) => <PlaceName data={r.data} />,
         },
         { key: 'zip', header: 'Zip', render: (r) => r.data.zip },
       ]}
       renderForm={({ recordId, ...p }) => (
         <EntityForm<LocationData> schema={locationSchema} {...p}>
-          {(form) => {
-            const countryId = form.watch('countryId');
-            const stateId = form.watch('stateId');
-            const states = GEO.find((c) => c.id === Number(countryId))?.states ?? [];
-            const cities = states.find((s) => s.id === Number(stateId))?.cities ?? [];
-            return (
-              <>
-                <FormGrid>
-                  <TextField name="name" label="Name" required maxLength={55} />
-                  <SelectField
-                    name="parentLocationId"
-                    label="Parent location"
-                    placeholder="None"
-                    options={locationOptions.filter((o) => o.value !== recordId)}
-                  />
-                </FormGrid>
-                <TextField name="description" label="Internal description" maxLength={155} />
-                <FormGrid>
-                  <TextField name="address1" label="Address 1" maxLength={100} />
-                  <TextField name="address2" label="Address 2" maxLength={100} />
-                </FormGrid>
-                <FormGrid>
-                  <SelectField
-                    name="countryId"
-                    label="Country"
-                    required
-                    numeric
-                    options={GEO.map((c) => ({ value: c.id, label: c.name }))}
-                    onValueChange={() => {
-                      form.setValue('stateId', '' as unknown as number);
-                      form.setValue('cityId', '' as unknown as number);
-                    }}
-                  />
-                  <SelectField
-                    name="stateId"
-                    label="State"
-                    required
-                    numeric
-                    disabled={!states.length}
-                    options={states.map((s) => ({ value: s.id, label: s.name }))}
-                    onValueChange={() => form.setValue('cityId', '' as unknown as number)}
-                  />
-                  <SelectField
-                    name="cityId"
-                    label="City"
-                    required
-                    numeric
-                    disabled={!cities.length}
-                    options={cities.map((c) => ({ value: c.id, label: c.name }))}
-                  />
-                  <TextField name="zip" label="Zip" required maxLength={9} />
-                </FormGrid>
-              </>
-            );
-          }}
+          {(form) => (
+            <>
+              <FormGrid>
+                <TextField name="name" label="Name" required maxLength={55} />
+                <SelectField
+                  name="parentLocationId"
+                  label="Parent location"
+                  placeholder="None"
+                  options={locationOptions.filter((o) => o.value !== recordId)}
+                />
+              </FormGrid>
+              <TextField name="description" label="Internal description" maxLength={155} />
+              <FormGrid>
+                <TextField name="address1" label="Address 1" maxLength={100} />
+                <TextField name="address2" label="Address 2" maxLength={100} />
+              </FormGrid>
+              <FormGrid>
+                <PlaceFields form={form} />
+                <TextField name="zip" label="Zip" required maxLength={9} />
+              </FormGrid>
+            </>
+          )}
         </EntityForm>
       )}
     />

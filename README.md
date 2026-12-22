@@ -4,6 +4,15 @@ SPA that onboards a new OneTeam360 tenant. The admin picks the features the comp
 
 **Prototype:** all state lives in one Zustand store, persisted to `localStorage` under the key `ot360-onboarder`.
 
+**Login and catalogs** use the same endpoints as the OT360 app, on the API set in `VITE_OT360_API_URL` (`src/api/ot360.ts`). It is required: set it in `.env.local` (git-ignored; see `.env.example`), or as a Render environment variable for deploys:
+
+- `POST v1/authentication/login` with `{ email, password }` (`src/api/auth.ts`). The returned token is kept in the store and sent as `Authorization: Bearer`. The signed-in user becomes the onboarding admin (name, email, and `user_id` as the platform id).
+- `GET v1/master/country`, `v1/master/state/:countryId`, `v1/master/city/:stateId` (`src/api/geo.ts`) feed the location form's country, state and city selects. Lists are cached per page load (`src/store/geo.ts`).
+- A 401 from a catalog signs the admin out.
+- CORS: the platform API only allows its own origins. The dev server runs on `localhost:8081` (an allowed origin, the OT360 app's dev port), so stop the OT360 app's dev server first. A deployed onboarder's origin has to be added to the API's CORS allowlist.
+
+There is no offline/demo login: signing in needs a real OneTeam360 account on that API. All other lookups (time zones, weighted tiers, question types, permissions…) are still local.
+
 Every time a step is completed, **all** stored onboarding data (every step of this onboarding, not just the completed one) is sent to a single upsert endpoint (`src/api/upsert.ts`, payload built by `buildUpsertPayload` in `src/domain/payloads.ts`). The endpoint upserts, so the payload can carry every step or just a fragment; records are keyed by `temp_id`.
 
 ```
@@ -30,7 +39,7 @@ See `.env.example` for all variables. They are read at build time (Vite `VITE_*`
 
 ```sh
 npm install
-npm run dev          # http://localhost:5173
+npm run dev          # http://localhost:8081
 npm test             # vitest (domain logic, schemas, payloads, store)
 npm run typecheck
 npm run lint
@@ -52,7 +61,7 @@ What `render.yaml` sets up:
 - Rewrite `/* → /index.html`, so deep links like `/steps/locations` or `/features` work on reload.
 - `Cache-Control`: hashed `/assets/*` cached for a year; `index.html` always revalidated.
 
-No backend is needed to run the prototype: all state stays in the browser's `localStorage`. The `VITE_*` variables in `.env.example` are optional; set them only to send data to real endpoints.
+Signing in needs the OneTeam360 API (`VITE_OT360_API_URL`, required); onboarding state itself stays in the browser's `localStorage`. The other `VITE_*` variables in `.env.example` are optional; set them only to send data to real endpoints.
 
 ## How it works
 
@@ -66,7 +75,7 @@ No backend is needed to run the prototype: all state stays in the browser's `loc
 - **Records.** Users can add records and edit the records created during onboarding. Seeded tenant data is read-only. Nothing can be deleted.
 - **Completion** is final. Completing a step unlocks the steps that depend on it.
 - **Tab sync.** The persisted store syncs between browser tabs.
-- **Reset demo** restores the seed.
+- **Reset demo** restores the seed. The signed-in user and session are kept.
 - **Seed** (`src/domain/seed/generated.ts`) is generated from `Microservices/OneTeam360.Payment/tenant-schema/seed/*.sql`. It contains:
   - roles and their permission grants
   - the 107 permissions
