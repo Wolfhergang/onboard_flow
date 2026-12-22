@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
+import logo from '@/assets/logo.svg';
 import { Avatar, Button, ConfirmDialog } from '@/components/ui';
 import { userName } from '@/domain/state';
 import { useCurrentUser } from '@/store/hooks';
@@ -27,13 +28,10 @@ export function TopNav() {
   return (
     <header className="sticky top-0 z-40 border-b border-gs-lightest bg-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">
-        <NavLink to="/" className="flex items-center gap-2">
-          <span className="flex h-9 w-10 items-center justify-center rounded-md bg-primary text-xs font-bold text-white">
-            360
-          </span>
-          <span className="hidden leading-tight sm:block">
-            <span className="block text-sm font-semibold text-secondary">OneTeam360</span>
-            <span className="block text-xs text-gs-medium">{t('Account onboarding')}</span>
+        <NavLink to="/" className="flex items-center gap-3">
+          <img src={logo} alt="OneTeam360" className="h-8 w-auto" />
+          <span className="hidden border-l border-gs-lightest pl-3 text-xs text-gs-medium sm:block">
+            {t('Account onboarding')}
           </span>
         </NavLink>
         <nav className="flex items-center gap-1">
