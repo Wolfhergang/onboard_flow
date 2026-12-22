@@ -24,7 +24,6 @@ const opt = (min: number, max: number) =>
 const reqId = z.string().min(1, 'Required');
 const reqIds = z.array(z.string()).min(1, 'Select at least one');
 const reqNum = (msg = 'Required') => z.number({ error: msg }).int();
-const fileMeta = z.object({ name: z.string(), type: z.string(), size: z.number() }).nullable();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Required');
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm');
 
@@ -75,29 +74,18 @@ export const skillCategorySchema = z.object({
   description: opt(2, 155),
 });
 
-export const photoRefSchema = z.object({
-  id: z.string(),
-  title: req(5, 50),
-  description: opt(2, 155),
-  file: fileMeta.refine((f) => f !== null, 'Choose an image'),
-});
-
 export const videoRefSchema = z
   .object({
     id: z.string(),
     title: req(5, 50),
     description: opt(2, 155),
-    type: z.enum(['Add Link', 'Upload Video']),
     source: z.enum(['YouTube', 'Vimeo', 'Other', '']),
     link: z.string().trim(),
-    file: fileMeta,
   })
   .superRefine((v, ctx) => {
-    if (v.type === 'Add Link') {
-      if (!v.source) ctx.addIssue({ code: 'custom', path: ['source'], message: 'Required' });
-      if (!z.url().safeParse(v.link).success)
-        ctx.addIssue({ code: 'custom', path: ['link'], message: 'Enter a valid URL' });
-    } else if (!v.file) ctx.addIssue({ code: 'custom', path: ['file'], message: 'Choose a video' });
+    if (!v.source) ctx.addIssue({ code: 'custom', path: ['source'], message: 'Required' });
+    if (!z.url().safeParse(v.link).success)
+      ctx.addIssue({ code: 'custom', path: ['link'], message: 'Enter a valid URL' });
   });
 
 export const quizQuestionSchema = z
@@ -122,8 +110,6 @@ export const skillSchema = z.object({
   categoryId: reqId,
   jobTypeIds: reqIds,
   description: opt(2, 1000),
-  explanation: fileMeta,
-  photos: z.array(photoRefSchema),
   videos: z.array(videoRefSchema),
   quiz: z.array(quizQuestionSchema),
 });

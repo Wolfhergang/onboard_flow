@@ -79,7 +79,7 @@ No backend is needed to run the prototype: all state stays in the browser's `loc
   Account configuration defaults are copied from the Payment service's `CustomerController.add`.
 
 - **Validation** (`src/domain/schemas.ts`) uses the stricter of the platform's frontend (Vuelidate) and backend (Joi) rules.
-- **Files.** Only metadata (name, type, size) is kept.
+- **Files.** None are handled. Skill explanation PDFs, photo references and uploaded videos are added later on the platform; the onboarder only takes video links.
 
 ## Structure
 

@@ -64,7 +64,7 @@ interface UpsertStep {
 | `jobTypes` | 3 | Job types | yes | none | `/api/v1/master/jobtype` |
 | `roles` | 4 | Roles | yes | none | `/api/v1/master/role` |
 | `profileQuestions` | 5 | Profile questions | feature | none | `/api/v1/master/dynamic-question` |
-| `skills` | 6 | Skills | feature | jobTypes | `/api/v1/master/trainingcategory`, `/api/v1/master/training`, `/api/v1/master/photo-reference`, `/api/v1/master/video-reference`, `/api/v1/training/skillquiz/add-question` |
+| `skills` | 6 | Skills | feature | jobTypes | `/api/v1/master/trainingcategory`, `/api/v1/master/training`, `/api/v1/master/video-reference`, `/api/v1/training/skillquiz/add-question` |
 | `levelsFactors` | 7 | Levels & interaction factors | feature | none | `/api/v1/master/level`, `/api/v1/master/interaction-factor` |
 | `certificateTypes` | 8 | Certificate types | feature | jobTypes | `/api/v1/master/certificatetype` |
 | `noteTaskTypes` | 9 | Note & task types | feature | none | `/api/v1/master/notetype`, `/api/v1/master/tasktype` |
@@ -120,9 +120,9 @@ These matter when the tenant is configured from the stored data. The upsert endp
 - **A reference field holds either a `number` or a `string`:**
   - `number`: the platform id of a record the account already comes with (for example role `2`), or a global lookup id (country, weighted tier, question type).
   - `string`: the `temp_id` of a record created during onboarding. The record it points to may sit in another step. Resolve these after creating the records they point to; see the order below.
-- **Creation order that satisfies every reference:** locations → jobTypes → roles → skill categories → skills → skill photos, videos and quiz → levels → interaction factors → certificate types → note types → task types → reports → feedback questions → announcements. Locations can reference another location through `parent_location_id`.
-- **Files are metadata only.** File fields (`explanation`, `images`, `video`) carry only the original file name; the files themselves are not uploaded yet. The backend engineer chooses how files are stored and tells the frontend engineer, who then changes the onboarder to match.
-- **Records without a `temp_id`:** skill photos, videos and quiz questions point to their skill; daily report groups and questions are nested in their report.
+- **Creation order that satisfies every reference:** locations → jobTypes → roles → skill categories → skills → skill videos and quiz → levels → interaction factors → certificate types → note types → task types → reports → feedback questions → announcements. Locations can reference another location through `parent_location_id`.
+- **No files.** The onboarder handles no files: a skill's `explanation` is always `null`, and photo references and uploaded videos are never sent. They are added later on the platform.
+- **Records without a `temp_id`:** skill videos and quiz questions point to their skill; daily report groups and questions are nested in their report.
 - **No deletes:** the onboarder has no delete action. A record only disappears when its whole step is dropped.
 
 ## Bodies per resource
@@ -189,12 +189,11 @@ This item is sent even when the admin never changed the defaults.
 | `name`, `description` | string | |
 | `training_category_id` | id | skill category |
 | `job_type_id` | id[] | job types |
-| `explanation` | string \| null | file name |
+| `explanation` | null | always `null`; the file is added later on the platform |
 
 Each skill is followed in `items` by its children, which carry `training_id` / `skill_id` = the skill's `temp_id` and no `temp_id` of their own:
 
-- **Photo** `/api/v1/master/photo-reference`: `training_id`, `title`, `description`, `images` (file name or null), `sequence`.
-- **Video** `/api/v1/master/video-reference`: `training_id`, `type` (`"Add Link"` \| `"Upload Video"`), `title`, `description`, `sequence`. With `"Add Link"` the item adds `source` (`"YouTube"` \| `"Vimeo"` \| `"Other"`) and `link`. With `"Upload Video"` it adds `video` (file name).
+- **Video** `/api/v1/master/video-reference`: `training_id`, `type` (always `"Add Link"`), `title`, `description`, `source` (`"YouTube"` \| `"Vimeo"` \| `"Other"`), `link`, `sequence`.
 - **Quiz question** `/api/v1/training/skillquiz/add-question`: `skill_id`, `question`, `is_required`, `correct_answer` (the option text), `description`, `question_options: { option, sequence, isCorrectAnswer }[]` (2–4 options). It has no `sequence` field; the order in `items` is the quiz order.
 
 ### Levels & interaction factors

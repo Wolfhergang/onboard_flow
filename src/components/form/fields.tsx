@@ -3,7 +3,6 @@ import { Controller, useFormContext } from 'react-hook-form';
 import {
   ColorInput,
   DateInput,
-  FileInput,
   FormField,
   Input,
   MultiSelect,
@@ -17,7 +16,6 @@ import {
   DualListPicker,
   type Option,
 } from '@/components/ui';
-import { toast } from '@/store/toast';
 
 /** Set by <EntityForm>; every field reads it so read-only mode disables controlled widgets too. */
 export const ReadOnlyContext = createContext(false);
@@ -426,34 +424,6 @@ export function ColorField(p: Base) {
           className={p.className}
         >
           <ColorInput value={field.value} onChange={field.onChange} disabled={readOnly || p.disabled} />
-        </FormField>
-      )}
-    />
-  );
-}
-
-export function FileField({ accept, maxSizeMb, ...p }: Base & { accept?: string; maxSizeMb?: number }) {
-  const { control, readOnly } = useField(p.name);
-  return (
-    <Controller
-      name={p.name}
-      control={control}
-      render={({ field, fieldState }) => (
-        <FormField
-          label={p.label}
-          required={p.required}
-          error={fieldState.error?.message}
-          hint={p.hint ?? 'Prototype: only the file name, type and size are kept.'}
-          className={p.className}
-        >
-          <FileInput
-            value={field.value ?? null}
-            onChange={field.onChange}
-            accept={accept}
-            maxSizeMb={maxSizeMb}
-            disabled={readOnly || p.disabled}
-            onError={toast.error}
-          />
         </FormField>
       )}
     />

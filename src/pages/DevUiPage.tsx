@@ -14,7 +14,6 @@ import {
   ConfirmDialog,
   DateInput,
   DualListPicker,
-  FileInput,
   FormField,
   IconButton,
   Input,
@@ -30,7 +29,6 @@ import {
   TimeInput,
   Tooltip,
 } from '@/components/ui';
-import type { FileMeta } from '@/domain/types';
 import { toast } from '@/store/toast';
 
 const OPTS = ['Downtown', 'Airport', 'Harbor', 'Midtown', 'University'].map((x) => ({ value: x, label: x }));
@@ -41,7 +39,6 @@ export function DevUiPage() {
   const [sw, setSw] = useState(true);
   const [radio, setRadio] = useState('a');
   const [color, setColor] = useState('#ff9b44');
-  const [file, setFile] = useState<FileMeta | null>(null);
   const [tab, setTab] = useState<'one' | 'two'>('one');
   const [list, setList] = useState(OPTS);
   const [dual, setDual] = useState<string[]>([]);
@@ -131,7 +128,6 @@ export function DevUiPage() {
               ]}
             />
             <ColorInput value={color} onChange={setColor} />
-            <FileInput value={file} onChange={setFile} />
           </div>
         </Card>
         <Card>

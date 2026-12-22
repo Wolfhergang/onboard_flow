@@ -164,7 +164,7 @@ export const useOnboarding = create<OnboardingStore>()(
     }),
     {
       name: 'ot360-onboarder',
-      version: 8,
+      version: 9,
       migrate: (persisted, version) => {
         const s = persisted as OnboardingData;
         // v3: the Team members step (and its employee records) moved to the app.
@@ -197,6 +197,18 @@ export const useOnboarding = create<OnboardingStore>()(
           delete (s.stepState as Record<string, unknown>).competitions;
           delete (s.records as Record<string, unknown>).competitions;
           s.selectedFeatureIds = s.selectedFeatureIds.filter((id) => id !== 8 && id !== 16);
+        }
+        // v9: files are no longer handled in the app: skills lose their explanation file and
+        // photo references, and uploaded videos are dropped (only video links remain).
+        if (version < 9) {
+          for (const r of s.records.skills) {
+            const d = r.data as unknown as Record<string, unknown>;
+            delete d.explanation;
+            delete d.photos;
+            d.videos = (d.videos as Record<string, unknown>[])
+              .filter((v) => v.type !== 'Upload Video')
+              .map(({ type: _t, file: _f, ...v }) => v);
+          }
         }
         return s;
       },

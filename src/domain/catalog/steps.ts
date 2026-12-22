@@ -68,7 +68,7 @@ export const STEPS: StepDef[] = [
     id: 'skills',
     number: '6',
     title: 'Skills',
-    description: 'Skill categories and skills, with photos, videos and quizzes.',
+    description: 'Skill categories and skills, with video links and quizzes.',
     core: false,
     deps: ['jobTypes'],
     entities: ['skillCategories', 'skills'],

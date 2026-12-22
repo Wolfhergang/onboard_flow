@@ -13,7 +13,6 @@ export interface ApiRequest {
 
 const refs = (ids: string[]) => ids.map(refId);
 const created = <T>(list: Rec<T>[]) => list.filter((r) => r.origin === 'onboarding');
-const fileName = (f: { name: string } | null) => f?.name ?? null;
 
 /** One step's data inside an upsert payload. */
 export interface UpsertStep {
@@ -158,31 +157,20 @@ export function buildStepRequests(data: OnboardingData, stepId: StepId): ApiRequ
               training_category_id: refId(s.data.categoryId),
               job_type_id: refs(s.data.jobTypeIds),
               description: s.data.description,
-              explanation: fileName(s.data.explanation),
+              // Files are not handled in the onboarder; they are added later on the platform.
+              explanation: null,
             },
           },
-          ...s.data.photos.map<ApiRequest>((p, i) => ({
-            method: 'POST',
-            path: '/api/v1/master/photo-reference',
-            body: {
-              training_id: s.id,
-              title: p.title,
-              description: p.description,
-              images: fileName(p.file),
-              sequence: i + 1,
-            },
-          })),
           ...s.data.videos.map<ApiRequest>((v, i) => ({
             method: 'POST',
             path: '/api/v1/master/video-reference',
             body: {
               training_id: s.id,
-              type: v.type,
+              type: 'Add Link',
               title: v.title,
               description: v.description,
-              source: v.type === 'Add Link' ? v.source : undefined,
-              link: v.type === 'Add Link' ? v.link : undefined,
-              video: v.type === 'Upload Video' ? fileName(v.file) : undefined,
+              source: v.source,
+              link: v.link,
               sequence: i + 1,
             },
           })),

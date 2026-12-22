@@ -28,12 +28,6 @@ export type EntityKey =
   | 'feedbackQuestions'
   | 'announcements';
 
-export interface FileMeta {
-  name: string;
-  type: string;
-  size: number;
-}
-
 export interface LocationData {
   name: string;
   parentLocationId: string;
@@ -73,21 +67,12 @@ export interface SkillCategoryData {
   description: string;
 }
 
-export interface PhotoRef {
-  id: string;
-  title: string;
-  description: string;
-  file: FileMeta | null;
-}
-
 export interface VideoRef {
   id: string;
   title: string;
   description: string;
-  type: 'Add Link' | 'Upload Video';
   source: 'YouTube' | 'Vimeo' | 'Other' | '';
   link: string;
-  file: FileMeta | null;
 }
 
 export interface QuizQuestion {
@@ -105,8 +90,6 @@ export interface SkillData {
   categoryId: string;
   jobTypeIds: string[];
   description: string;
-  explanation: FileMeta | null;
-  photos: PhotoRef[];
   videos: VideoRef[];
   quiz: QuizQuestion[];
 }

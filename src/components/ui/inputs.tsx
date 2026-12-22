@@ -1,8 +1,6 @@
 import clsx from 'clsx';
 import { useId, type ComponentProps, type ReactNode } from 'react';
-import type { FileMeta } from '@/domain/types';
 import { useFieldId } from './FormField';
-import { Icon } from './Icon';
 
 export const fieldBase =
   'block w-full rounded-md border bg-white px-3 text-sm text-gs-dark placeholder:text-gs-component ' +
@@ -191,75 +189,3 @@ export function ColorInput({
     </div>
   );
 }
-
-/**
- * Prototype file input: keeps only metadata (name/type/size); the preview uses an object URL
- * that lives for the session only.
- */
-export function FileInput({
-  value,
-  onChange,
-  accept,
-  maxSizeMb,
-  disabled,
-  onError,
-}: {
-  value: FileMeta | null;
-  onChange: (v: FileMeta | null) => void;
-  accept?: string;
-  maxSizeMb?: number;
-  disabled?: boolean;
-  onError?: (msg: string) => void;
-}) {
-  const id = useId();
-  return (
-    <div className="flex items-center gap-3">
-      <label
-        htmlFor={id}
-        className={clsx(
-          'inline-flex h-10 items-center gap-2 rounded-md border border-dashed border-gs-light bg-white px-3 text-sm',
-          disabled ? 'cursor-not-allowed text-gs-component' : 'cursor-pointer hover:border-primary',
-        )}
-      >
-        <Icon name="upload" />
-        {value ? 'Replace file' : 'Browse…'}
-      </label>
-      <input
-        id={id}
-        type="file"
-        accept={accept}
-        disabled={disabled}
-        className="sr-only"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = '';
-          if (!f) return;
-          if (maxSizeMb && f.size > maxSizeMb * 1024 * 1024) {
-            onError?.(`File is larger than ${maxSizeMb} MB.`);
-            return;
-          }
-          onChange({ name: f.name, type: f.type, size: f.size });
-        }}
-      />
-      {value && (
-        <span className="flex min-w-0 items-center gap-2 text-sm text-gs-medium">
-          <span className="truncate">{value.name}</span>
-          <span className="text-xs">({formatBytes(value.size)})</span>
-          {!disabled && (
-            <button
-              type="button"
-              className="text-gs-component hover:text-error"
-              onClick={() => onChange(null)}
-              aria-label="Remove file"
-            >
-              <Icon name="x" />
-            </button>
-          )}
-        </span>
-      )}
-    </div>
-  );
-}
-
-export const formatBytes = (n: number) =>
-  n < 1024 ? `${n} B` : n < 1024 ** 2 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1024 ** 2).toFixed(1)} MB`;
