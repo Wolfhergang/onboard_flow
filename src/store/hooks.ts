@@ -12,11 +12,6 @@ export const useDerivedSteps = () => {
   return deriveSteps(ids);
 };
 
-export const useUserById = () => {
-  const users = useOnboarding((s) => s.users);
-  return (id: string) => users.find((u) => u.id === id);
-};
-
 export function useRecords<K extends EntityKey>(entity: K) {
   return useOnboarding((s) => s.records[entity]);
 }

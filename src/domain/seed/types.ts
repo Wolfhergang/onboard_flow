@@ -60,17 +60,3 @@ export interface QuestionType {
   title: string;
   fieldType: 'RadioButton' | 'Checkbox' | 'TextField' | 'DynamicEntry' | 'FileAttachment' | string;
 }
-
-export interface Relation {
-  id: number;
-  code: string;
-  name: string;
-}
-
-export interface Grade {
-  id: number;
-  name: string;
-  score: number;
-  color: string;
-  classification: string;
-}

@@ -11,7 +11,6 @@ import {
   isSetupComplete,
   stepStatus,
 } from '@/domain/logic/derive';
-import { userName } from '@/domain/state';
 import type { StepId } from '@/domain/types';
 import { useDerivedSteps } from '@/store/hooks';
 import { useOnboarding } from '@/store/onboarding';
@@ -34,7 +33,6 @@ export function StepPage() {
   const def = STEP_BY_ID[stepId];
   const status = stepStatus(data, stepId);
   const st = data.stepState[stepId];
-  const nameOf = (id: string) => userName(data.users.find((u) => u.id === id));
   const Module = STEP_MODULES[stepId];
 
   const blocking = blockingSteps(data, stepId);
@@ -92,11 +90,8 @@ export function StepPage() {
             <div className="mb-6">
               <Alert tone="success" title={t('Step completed')}>
                 {t(
-                  'Completed by {{name}} on {{date}}. Completed steps are final; further changes happen in the OneTeam360 platform.',
-                  {
-                    name: nameOf(st.completedBy!),
-                    date: new Date(st.completedAt!).toLocaleString(),
-                  },
+                  'Completed on {{date}}. Completed steps are final; further changes happen in the OneTeam360 platform.',
+                  { date: new Date(st.completedAt!).toLocaleString() },
                 )}
               </Alert>
             </div>

@@ -3,7 +3,6 @@ import { EntityForm, FormGrid, FormSection } from '@/components/form/EntityForm'
 import { MultiSelectField, NumberField, SelectField, SwitchField, TimeField } from '@/components/form/fields';
 import { Badge, Card, CardHeader } from '@/components/ui';
 import { configSchema } from '@/domain/schemas';
-import { userName } from '@/domain/state';
 import {
   DATE_FORMATS,
   EXTRA_POINT_THRESHOLDS,
@@ -11,7 +10,7 @@ import {
   TIME_ZONES,
   WEEKDAYS,
 } from '@/domain/seed/static';
-import { useRoleOptions, useUserById } from '@/store/hooks';
+import { useRoleOptions } from '@/store/hooks';
 import { useOnboarding } from '@/store/onboarding';
 import { toast } from '@/store/toast';
 import { useStep } from '../StepContext';
@@ -99,7 +98,6 @@ export function ConfigurationsStep() {
   const config = useOnboarding((s) => s.config);
   const updatedBy = useOnboarding((s) => s.configUpdatedBy);
   const { saveConfig } = useOnboarding.getState();
-  const userById = useUserById();
   const roleOptions = useRoleOptions();
   const [formKey, setFormKey] = useState(0);
 
@@ -115,15 +113,7 @@ export function ConfigurationsStep() {
       <CardHeader
         title="Account configuration"
         description="Defaults come from the platform. Adjust them to your company before people start using the features."
-        actions={
-          <>
-            {updatedBy ? (
-              <Badge tone="primary">Saved by {userName(userById(updatedBy))}</Badge>
-            ) : (
-              <Badge>Platform defaults</Badge>
-            )}
-          </>
-        }
+        actions={<>{updatedBy ? <Badge tone="primary">Saved</Badge> : <Badge>Platform defaults</Badge>}</>}
       />
       <div className="px-6 pt-5 pb-5">
         <EntityForm<ConfigForm>

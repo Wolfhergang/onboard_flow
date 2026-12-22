@@ -57,7 +57,7 @@
   "Complete \"{{title}}\"?": "Complete \"{{title}}\"?",
   "Complete step": "Complete step",
   "Completed": "Completed",
-  "Completed by {{name}} on {{date}}. Completed steps are final; further changes happen in the OneTeam360 platform.": "Completed by {{name}} on {{date}}. Completed steps are final; further changes happen in the OneTeam360 platform.",
+  "Completed on {{date}}. Completed steps are final; further changes happen in the OneTeam360 platform.": "Completed on {{date}}. Completed steps are final; further changes happen in the OneTeam360 platform.",
   "Completing a step is final: its data is sent and it cannot be reopened here. Steps that depend on it will unlock.": "Completing a step is final: its data is sent and it cannot be reopened here. Steps that depend on it will unlock.",
   "Composite": "Composite",
   "Configurations": "Configurations",

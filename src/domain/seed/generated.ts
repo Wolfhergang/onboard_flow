@@ -7,8 +7,6 @@ import type {
   SeedInteractionFactor,
   SeedNoteType,
   QuestionType,
-  Relation,
-  Grade,
 } from './types';
 
 export const PERMISSION_MODULES: PermissionModule[] = [
@@ -1339,52 +1337,5 @@ export const QUESTION_TYPES: QuestionType[] = [
     id: 6,
     title: 'Attachment',
     fieldType: 'FileAttachment',
-  },
-];
-
-export const RELATIONS: Relation[] = [
-  {
-    id: 1,
-    code: 'relative',
-    name: 'Relative',
-  },
-  {
-    id: 2,
-    code: 'spouse',
-    name: 'Spouse',
-  },
-  {
-    id: 3,
-    code: 'friend',
-    name: 'Friend',
-  },
-  {
-    id: 4,
-    code: 'other',
-    name: 'Other',
-  },
-];
-
-export const GRADES: Grade[] = [
-  {
-    id: 1,
-    name: 'Poor',
-    score: 1,
-    color: '#dc3545',
-    classification: 'negative',
-  },
-  {
-    id: 2,
-    name: 'Good',
-    score: 2,
-    color: '#ffc107',
-    classification: 'neutral',
-  },
-  {
-    id: 3,
-    name: 'Excellent',
-    score: 3,
-    color: '#28a745',
-    classification: 'positive',
   },
 ];

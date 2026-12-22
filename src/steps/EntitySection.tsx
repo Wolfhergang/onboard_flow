@@ -12,9 +12,8 @@ import {
   type Column,
 } from '@/components/ui';
 import type { EntityFormProps } from '@/components/form/EntityForm';
-import { userName } from '@/domain/state';
 import type { EntityDataMap, EntityKey, Rec } from '@/domain/types';
-import { useRecords, useUserById } from '@/store/hooks';
+import { useRecords } from '@/store/hooks';
 import { useOnboarding } from '@/store/onboarding';
 import { toast } from '@/store/toast';
 import { useStep } from './StepContext';
@@ -65,7 +64,6 @@ export function EntitySection<K extends EntityKey>(props: EntitySectionProps<K>)
   const { editable } = useStep();
   const allRows = useRecords(entity) as Rec<EntityDataMap[K]>[];
   const rows = props.rows ?? allRows;
-  const userById = useUserById();
   const { addRecord, updateRecord } = useOnboarding.getState();
   const [mode, setMode] = useState<Mode | null>(null);
 
@@ -101,13 +99,7 @@ export function EntitySection<K extends EntityKey>(props: EntitySectionProps<K>)
       const canEdit = editable && r.origin === 'onboarding';
       return (
         <div className="flex items-center justify-end gap-1.5">
-          {r.origin === 'seed' ? (
-            <Badge tone="neutral">System</Badge>
-          ) : (
-            <Badge tone="primary" className="hidden md:inline-flex">
-              Added by {userName(userById(r.createdBy)).split(' ')[0]}
-            </Badge>
-          )}
+          {r.origin === 'seed' && <Badge tone="neutral">System</Badge>}
           {canEdit ? (
             <IconButton
               icon="pencil"

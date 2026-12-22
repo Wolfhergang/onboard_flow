@@ -73,8 +73,6 @@ No backend is needed to run the prototype: all state stays in the browser's `loc
   - levels
   - interaction factors
   - note, task and question types
-  - relations
-  - grades
 
   Account configuration defaults are copied from the Payment service's `CustomerController.add`.
 
