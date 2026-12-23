@@ -9,7 +9,13 @@ SPA that onboards a new OneTeam360 tenant. The admin picks the features the comp
 - `POST v1/authentication/login` with `{ email, password }` (`src/api/auth.ts`). The returned token is kept in the store and sent as `Authorization: Bearer`. The signed-in user becomes the onboarding admin (name, email, and `user_id` as the platform id).
 - `GET v1/master/country`, `v1/master/state/:countryId`, `v1/master/city/:stateId` (`src/api/geo.ts`) feed the location form's country, state and city selects.
 - `GET v1/payment/time-zone` (`src/api/timezones.ts`) feeds the Configurations step's time zone select. The saved value is the time zone's `name`, as in OT360.
-- Catalogs are loaded with React Query (`src/store/catalogs.ts`). They stay fresh for 24 hours and are kept in localStorage (`ot360-onboarder-catalogs`) for 7 days, so reloads don't refetch them (`src/lib/queryClient.ts`). Changing `VITE_OT360_API_URL` discards the cache.
+- Master catalogs (`src/api/catalogs.ts`), same endpoints as the OT360 app; each needs a login but no specific permission:
+  - `GET v1/master/weighted-tier`, `v1/master/impact-multiplier`: importance and impact selects (note types, skill categories, interaction factors).
+  - `GET v1/payment/pending-interaction-periods`: Configurations step.
+  - `GET v1/master/dynamic-question-option-min-max`, `v1/training/skillquiz-question-option-min-max`: option count limits for profile and skill quiz questions. Multiple-choice questions can't be saved until they load.
+  - `GET v1/master/findQuestionType`: daily report answer formats.
+  - `GET v1/master/module-permission`: the Roles step's permission tree.
+- Catalogs are loaded with React Query (`src/store/catalogs.ts`) and prefetched right after sign-in. They stay fresh for 24 hours and are kept in localStorage (`ot360-onboarder-catalogs`) for 7 days, so reloads don't refetch them (`src/lib/queryClient.ts`). Question types and permissions come from the account's own database, so their cache is keyed by the token's `tenantId`. Changing `VITE_OT360_API_URL` discards the cache.
 - A 401 from a catalog signs the admin out.
 - CORS: the platform API only allows its own origins. The dev server runs on `localhost:8081` (an allowed origin, the OT360 app's dev port), so stop the OT360 app's dev server first. A deployed onboarder's origin has to be added to the API's CORS allowlist.
 

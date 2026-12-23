@@ -3,7 +3,21 @@
  * rules wins — required if either side requires it, tightest length limits.
  */
 import { z } from 'zod';
-import { ADMIN_SETTINGS } from './seed/static';
+import type { OptionLimits } from '@/api/catalogs';
+
+/**
+ * Checks a multiple-choice option count against the limits loaded from the platform
+ * (`admin_settings`). Until they load, the form can't be saved.
+ */
+function checkOptionCount(count: number, limits: OptionLimits | undefined, ctx: z.RefinementCtx) {
+  if (!limits) {
+    ctx.addIssue({ code: 'custom', path: ['options'], message: 'Option limits are still loading' });
+    return;
+  }
+  const { min, max } = limits;
+  if (count < min || count > max)
+    ctx.addIssue({ code: 'custom', path: ['options'], message: `Add ${min}–${max} options` });
+}
 
 const req = (min: number, max: number) =>
   z
@@ -54,19 +68,18 @@ export const roleSchema = z.object({
   permissionIds: z.array(z.number()).min(1, 'Grant at least one permission'),
 });
 
-export const profileQuestionSchema = z
-  .object({
-    question: req(2, 55),
-    required: z.boolean(),
-    answerFormat: z.enum(['text', 'multiple_choice']),
-    options: z.array(req(2, 155)),
-  })
-  .superRefine((v, ctx) => {
-    if (v.answerFormat !== 'multiple_choice') return;
-    const { dynamicQuestionOptionMin: min, dynamicQuestionOptionMax: max } = ADMIN_SETTINGS;
-    if (v.options.length < min || v.options.length > max)
-      ctx.addIssue({ code: 'custom', path: ['options'], message: `Add ${min}–${max} options` });
-  });
+/** `limits` come from `v1/master/dynamic-question-option-min-max`. */
+export const profileQuestionSchema = (limits: OptionLimits | undefined) =>
+  z
+    .object({
+      question: req(2, 55),
+      required: z.boolean(),
+      answerFormat: z.enum(['text', 'multiple_choice']),
+      options: z.array(req(2, 155)),
+    })
+    .superRefine((v, ctx) => {
+      if (v.answerFormat === 'multiple_choice') checkOptionCount(v.options.length, limits, ctx);
+    });
 
 export const skillCategorySchema = z.object({
   name: req(2, 55),
@@ -88,31 +101,32 @@ export const videoRefSchema = z
       ctx.addIssue({ code: 'custom', path: ['link'], message: 'Enter a valid URL' });
   });
 
-export const quizQuestionSchema = z
-  .object({
-    id: z.string(),
-    question: req(2, 255),
-    isRequired: z.boolean(),
-    options: z.array(req(2, 50)),
-    correctAnswer: z.number({ error: 'Required' }).int().min(0, 'Required'),
-    description: opt(2, 100),
-  })
-  .superRefine((v, ctx) => {
-    const { skillQuestionOptionMin: min, skillQuestionOptionMax: max } = ADMIN_SETTINGS;
-    if (v.options.length < min || v.options.length > max)
-      ctx.addIssue({ code: 'custom', path: ['options'], message: `Add ${min}–${max} options` });
-    if (v.correctAnswer >= v.options.length)
-      ctx.addIssue({ code: 'custom', path: ['correctAnswer'], message: 'Required' });
-  });
+/** `limits` come from `v1/training/skillquiz-question-option-min-max`. */
+export const quizQuestionSchema = (limits: OptionLimits | undefined) =>
+  z
+    .object({
+      id: z.string(),
+      question: req(2, 255),
+      isRequired: z.boolean(),
+      options: z.array(req(2, 50)),
+      correctAnswer: z.number({ error: 'Required' }).int().min(0, 'Required'),
+      description: opt(2, 100),
+    })
+    .superRefine((v, ctx) => {
+      checkOptionCount(v.options.length, limits, ctx);
+      if (v.correctAnswer >= v.options.length)
+        ctx.addIssue({ code: 'custom', path: ['correctAnswer'], message: 'Required' });
+    });
 
-export const skillSchema = z.object({
-  name: req(2, 55),
-  categoryId: reqId,
-  jobTypeIds: reqIds,
-  description: opt(2, 1000),
-  videos: z.array(videoRefSchema),
-  quiz: z.array(quizQuestionSchema),
-});
+export const skillSchema = (quizLimits: OptionLimits | undefined) =>
+  z.object({
+    name: req(2, 55),
+    categoryId: reqId,
+    jobTypeIds: reqIds,
+    description: opt(2, 1000),
+    videos: z.array(videoRefSchema),
+    quiz: z.array(quizQuestionSchema(quizLimits)),
+  });
 
 export const levelSchema = z.object({
   level: z.number(),

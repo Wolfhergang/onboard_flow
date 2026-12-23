@@ -1,13 +1,16 @@
+import { useMemo } from 'react';
 import { EntityForm } from '@/components/form/EntityForm';
 import { RadioField, SwitchField, TextField } from '@/components/form/fields';
 import { OptionListField } from '@/components/form/OptionListField';
 import { Badge } from '@/components/ui';
 import { profileQuestionSchema } from '@/domain/schemas';
-import { ADMIN_SETTINGS } from '@/domain/seed/static';
 import type { ProfileQuestionData } from '@/domain/types';
+import { useProfileQuestionOptionLimits } from '@/store/catalogs';
 import { EntitySection, uniqueName } from '../EntitySection';
 
 export function ProfileQuestionsStep() {
+  const limits = useProfileQuestionOptionLimits().data;
+  const schema = useMemo(() => profileQuestionSchema(limits), [limits]);
   return (
     <EntitySection
       entity="profileQuestions"
@@ -43,7 +46,7 @@ export function ProfileQuestionsStep() {
         },
       ]}
       renderForm={({ recordId: _r, ...p }) => (
-        <EntityForm<ProfileQuestionData> schema={profileQuestionSchema} {...p}>
+        <EntityForm<ProfileQuestionData> schema={schema} {...p}>
           {(form) => (
             <>
               <TextField name="question" label="Question" required maxLength={55} />
@@ -58,11 +61,7 @@ export function ProfileQuestionsStep() {
                 ]}
               />
               {form.watch('answerFormat') === 'multiple_choice' ? (
-                <OptionListField
-                  name="options"
-                  min={ADMIN_SETTINGS.dynamicQuestionOptionMin}
-                  max={ADMIN_SETTINGS.dynamicQuestionOptionMax}
-                />
+                <OptionListField name="options" min={limits?.min} max={limits?.max} />
               ) : (
                 <p className="rounded-md bg-gs-bg px-3 py-2 text-sm text-gs-medium">
                   Team members will answer with free text.

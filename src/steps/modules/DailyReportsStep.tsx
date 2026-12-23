@@ -23,13 +23,11 @@ import {
   Select,
   SortableList,
 } from '@/components/ui';
-import { QUESTION_TYPES } from '@/domain/seed/generated';
+import { QuestionTypeField, QuestionTypeTitle } from '@/components/form/catalogFields';
 import { reportGroupSchema, reportQuestionSchema, reportSchema } from '@/domain/schemas';
 import type { ReportData, ReportGroup, ReportQuestion } from '@/domain/types';
 import { useJobTypeOptions, useLocationOptions, useRecords } from '@/store/hooks';
 import { EntitySection, uniqueName } from '../EntitySection';
-
-const typeTitle = (id: number) => QUESTION_TYPES.find((q) => q.id === id)?.title ?? '—';
 
 const emptyQuestion = (groupId: string | null): ReportQuestion => ({
   id: tempId(),
@@ -78,7 +76,9 @@ function ReportBuilder() {
           <div className="flex items-center gap-2 text-sm">
             <span className="flex-1">
               <span className="font-medium">{q.title}</span>
-              <span className="ml-2 text-xs text-gs-medium">{typeTitle(q.questionTypeId)}</span>
+              <span className="ml-2 text-xs text-gs-medium">
+                <QuestionTypeTitle id={q.questionTypeId} />
+              </span>
               {q.isRequired && (
                 <Badge tone="primary" className="ml-2">
                   Required
@@ -254,12 +254,7 @@ function ReportBuilder() {
                     options={groups.map((g) => ({ value: g.id, label: g.name }))}
                     onValueChange={(v) => f.setValue('groupId', v === '' ? null : (v as string))}
                   />
-                  <RadioField
-                    name="questionTypeId"
-                    label="Answer format"
-                    required
-                    options={QUESTION_TYPES.map((t) => ({ value: t.id, label: t.title }))}
-                  />
+                  <QuestionTypeField name="questionTypeId" label="Answer format" required />
                   {(type === 1 || type === 2) && <OptionListField name="options" />}
                   {type === 4 && (
                     <>

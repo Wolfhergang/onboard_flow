@@ -1,21 +1,5 @@
 // Global (master DB) data and other static lookups the tenant seed relies on.
 
-/** Microservices/Database/updates/weighted_tier/master.sql (final values). */
-export const WEIGHTED_TIERS = [
-  { id: 1, name: 'Extremely Important', score: 50 },
-  { id: 2, name: 'Very Important', score: 40 },
-  { id: 3, name: 'Important', score: 20 },
-  { id: 4, name: 'Slightly Important', score: 10 },
-  { id: 5, name: 'Not Important', score: 0 },
-] as const;
-
-/** Microservices/Database/scripts/1.1. masterdb_default.sql. Ids 4–5 are system-only. */
-export const IMPACT_MULTIPLIERS = [
-  { id: 1, name: 'Positive', value: 1 },
-  { id: 2, name: 'Neutral', value: 0 },
-  { id: 3, name: 'Negative', value: -1 },
-] as const;
-
 /** seed/task_type.sql */
 export const SEED_TASK_TYPES = [
   { id: 1, name: 'Add Certificate', description: 'Add Certificate' },
@@ -29,14 +13,6 @@ export const SEED_TASK_TYPES = [
  */
 export const DEFAULT_TIME_ZONE = 'UTC – 08:00 Pacific Time';
 
-/** admin_settings */
-export const ADMIN_SETTINGS = {
-  dynamicQuestionOptionMin: 2,
-  dynamicQuestionOptionMax: 6,
-  skillQuestionOptionMin: 2,
-  skillQuestionOptionMax: 4,
-};
-
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export const DATE_FORMATS = ['DD/MM/YYYY', 'DD/MM/YY', 'MM/DD/YYYY', 'MM/DD/YY'];
@@ -48,8 +24,6 @@ export const EXTRA_POINT_THRESHOLDS = [
   'Good - 40',
   'Poor - 20',
 ];
-
-export const PENDING_INTERACTION_PERIODS = [1, 3, 7, 14, 30];
 
 /**
  * account_configuration_detail defaults created by CustomerController.add (Payment service).

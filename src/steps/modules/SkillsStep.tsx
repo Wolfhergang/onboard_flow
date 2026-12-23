@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { FieldErrors } from 'react-hook-form';
 import { EntityForm, FormGrid } from '@/components/form/EntityForm';
 import {
@@ -12,14 +12,12 @@ import { OptionListField } from '@/components/form/OptionListField';
 import { SubListField, tempId } from '@/components/form/SubListField';
 import { Alert, Badge, Tabs } from '@/components/ui';
 import { quizQuestionSchema, skillCategorySchema, skillSchema, videoRefSchema } from '@/domain/schemas';
-import { ADMIN_SETTINGS, WEIGHTED_TIERS } from '@/domain/seed/static';
+import { WeightedTierField, WeightedTierName } from '@/components/form/catalogFields';
 import type { QuizQuestion, SkillCategoryData, SkillData, VideoRef } from '@/domain/types';
 import { useJobTypeOptions, useOptions } from '@/store/hooks';
+import { useSkillQuizOptionLimits } from '@/store/catalogs';
 import { useOnboarding } from '@/store/onboarding';
 import { EntitySection, uniqueName } from '../EntitySection';
-
-const tierName = (id: number) => WEIGHTED_TIERS.find((t) => t.id === id)?.name ?? '—';
-const tierOptions = WEIGHTED_TIERS.map((t) => ({ value: t.id, label: `${t.name} (${t.score})` }));
 
 type Tab = 'details' | 'videos' | 'quiz';
 
@@ -56,6 +54,9 @@ function SkillWizard({
 }
 
 export function SkillsStep() {
+  const quizLimits = useSkillQuizOptionLimits().data;
+  const schema = useMemo(() => skillSchema(quizLimits), [quizLimits]);
+  const quizSchema = useMemo(() => quizQuestionSchema(quizLimits), [quizLimits]);
   const jobTypeOptions = useJobTypeOptions();
   const categoryOptions = useOptions('skillCategories', (d) => d.name);
   const videoMax = Number(useOnboarding((s) => s.config.training_master_video_count)) || 10;
@@ -77,19 +78,17 @@ export function SkillsStep() {
         validate={uniqueName((d: SkillCategoryData) => d.name)}
         columns={[
           { key: 'n', header: 'Name', render: (r) => <span className="font-medium">{r.data.name}</span> },
-          { key: 't', header: 'Level of importance', render: (r) => tierName(r.data.weightedTierId) },
+          {
+            key: 't',
+            header: 'Level of importance',
+            render: (r) => <WeightedTierName id={r.data.weightedTierId} />,
+          },
           { key: 'd', header: 'Description', render: (r) => r.data.description || '—' },
         ]}
         renderForm={({ recordId: _r, ...p }) => (
           <EntityForm<SkillCategoryData> schema={skillCategorySchema} {...p}>
             <TextField name="name" label="Name" required maxLength={55} />
-            <SelectField
-              name="weightedTierId"
-              label="Level of importance"
-              required
-              numeric
-              options={tierOptions}
-            />
+            <WeightedTierField name="weightedTierId" label="Level of importance" required />
             <TextField name="description" label="Description" maxLength={155} />
           </EntityForm>
         )}
@@ -131,7 +130,7 @@ export function SkillsStep() {
           },
         ]}
         renderForm={({ recordId: _r, ...p }) => (
-          <EntityForm<SkillData> schema={skillSchema} {...p}>
+          <EntityForm<SkillData> schema={schema} {...p}>
             {(form) => (
               <SkillWizard errors={form.formState.errors}>
                 {(tab) => (
@@ -195,7 +194,7 @@ export function SkillsStep() {
                         name="quiz"
                         label="Quiz questions"
                         singular="Quiz question"
-                        schema={quizQuestionSchema}
+                        schema={quizSchema}
                         defaults={() => ({
                           id: tempId(),
                           question: '',
@@ -225,8 +224,8 @@ export function SkillsStep() {
                               <OptionListField
                                 name="options"
                                 maxLength={50}
-                                min={ADMIN_SETTINGS.skillQuestionOptionMin}
-                                max={ADMIN_SETTINGS.skillQuestionOptionMax}
+                                min={quizLimits?.min}
+                                max={quizLimits?.max}
                               />
                               <SelectField
                                 name="correctAnswer"

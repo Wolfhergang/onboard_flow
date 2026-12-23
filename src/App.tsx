@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, Outlet, createBrowserRouter, RouterProvider, useLocation } from 'react-router-dom';
 import { TopNav } from '@/components/layout/TopNav';
 import { Toaster } from '@/components/ui';
@@ -7,6 +8,7 @@ import { FeaturePickerPage } from '@/pages/FeaturePickerPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { OverviewPage } from '@/pages/OverviewPage';
 import { StepPage } from '@/pages/StepPage';
+import { prefetchCatalogs } from '@/store/catalogs';
 import { useIsSignedIn } from '@/store/hooks';
 import { useOnboarding } from '@/store/onboarding';
 
@@ -21,6 +23,13 @@ function AuthGate() {
 }
 
 function Layout() {
+  // Warm the catalog cache once per session so every step opens with its lists ready.
+  const queryClient = useQueryClient();
+  const token = useOnboarding((s) => s.token);
+  useEffect(() => {
+    if (token) prefetchCatalogs(queryClient);
+  }, [queryClient, token]);
+
   // Keep tabs in sync: the persisted store is shared through localStorage.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {

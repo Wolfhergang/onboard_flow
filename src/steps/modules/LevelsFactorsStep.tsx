@@ -1,13 +1,11 @@
 import { EntityForm, FormGrid } from '@/components/form/EntityForm';
-import { MultiSelectField, NumberField, SelectField, TextField } from '@/components/form/fields';
+import { MultiSelectField, NumberField, TextField } from '@/components/form/fields';
 import { Alert, FormField, Input } from '@/components/ui';
 import { interactionFactorSchema, levelSchema } from '@/domain/schemas';
-import { WEIGHTED_TIERS } from '@/domain/seed/static';
+import { WeightedTierField, WeightedTierName } from '@/components/form/catalogFields';
 import type { InteractionFactorData, LevelData, Rec } from '@/domain/types';
 import { useJobTypeOptions, useRecords } from '@/store/hooks';
 import { EntitySection, uniqueName } from '../EntitySection';
-
-const tierOptions = WEIGHTED_TIERS.map((t) => ({ value: t.id, label: `${t.name} (${t.score})` }));
 
 /** Levels are contiguous point ranges: each level starts right after the previous one ends. */
 export function nextLevelStart(levels: Rec<LevelData>[], excludeId?: string) {
@@ -100,7 +98,7 @@ export function LevelsFactorsStep() {
           {
             key: 't',
             header: 'Level of importance',
-            render: (r) => WEIGHTED_TIERS.find((t) => t.id === r.data.weightedTierId)?.name,
+            render: (r) => <WeightedTierName id={r.data.weightedTierId} />,
           },
           {
             key: 'j',
@@ -121,13 +119,7 @@ export function LevelsFactorsStep() {
               options={jobTypeOptions}
               placeholder="All job types"
             />
-            <SelectField
-              name="weightedTierId"
-              label="Level of importance"
-              required
-              numeric
-              options={tierOptions}
-            />
+            <WeightedTierField name="weightedTierId" label="Level of importance" required />
           </EntityForm>
         )}
       />

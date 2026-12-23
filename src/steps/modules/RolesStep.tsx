@@ -1,23 +1,32 @@
 import { Controller, useFormContext } from 'react-hook-form';
 import { EntityForm, FormGrid } from '@/components/form/EntityForm';
 import { SelectField, SwitchField, TextField, useReadOnly } from '@/components/form/fields';
-import { Accordion, Badge, FormField, Switch } from '@/components/ui';
-import { PERMISSION_MODULES, PERMISSIONS } from '@/domain/seed/generated';
+import { Accordion, Alert, Badge, FormField, Switch } from '@/components/ui';
 import type { Permission } from '@/domain/seed/types';
-import {
-  childrenOf,
-  permissionById as byId,
-  selectModule,
-  togglePermission,
-} from '@/domain/logic/permissions';
+import { permissionIndex, selectModule, togglePermission } from '@/domain/logic/permissions';
 import { roleSchema } from '@/domain/schemas';
 import type { RoleData } from '@/domain/types';
+import { usePermissionCatalog } from '@/store/catalogs';
 import { EntitySection, uniqueName } from '../EntitySection';
 
 function PermissionTree() {
   const { control } = useFormContext<RoleData>();
   const readOnly = useReadOnly();
-  const modules = [...PERMISSION_MODULES].sort((a, b) => a.sequence - b.sequence || a.id - b.id);
+  const catalog = usePermissionCatalog();
+  if (!catalog.data) {
+    return (
+      <FormField label="Permissions" required>
+        {catalog.error ? (
+          <Alert tone="error">Couldn't load the permissions: {catalog.error}</Alert>
+        ) : (
+          <p className="text-sm text-gs-medium">Loading permissions…</p>
+        )}
+      </FormField>
+    );
+  }
+  const { permissions } = catalog.data;
+  const { byId, childrenOf, inModule } = permissionIndex(permissions);
+  const modules = [...catalog.data.modules].sort((a, b) => a.sequence - b.sequence || a.id - b.id);
   return (
     <Controller
       control={control}
@@ -31,7 +40,7 @@ function PermissionTree() {
               <Switch
                 checked={selected.includes(p.id)}
                 disabled={readOnly || !parentOk}
-                onChange={(on) => field.onChange(togglePermission(selected, p.id, on))}
+                onChange={(on) => field.onChange(togglePermission(permissions, selected, p.id, on))}
                 label={p.name}
                 description={p.description}
               />
@@ -42,9 +51,7 @@ function PermissionTree() {
           <FormField label="Permissions" required error={fieldState.error?.message}>
             <div className="flex flex-col gap-2">
               {modules.map((m) => {
-                const perms = PERMISSIONS.filter((p) => p.moduleId === m.id).sort(
-                  (a, b) => a.sequence - b.sequence,
-                );
+                const perms = [...inModule(m.id)].sort((a, b) => a.sequence - b.sequence);
                 if (!perms.length) return null;
                 const roots = perms.filter((p) => !p.parentId || byId.get(p.parentId)?.moduleId !== m.id);
                 const count = perms.filter((p) => selected.includes(p.id)).length;
@@ -67,7 +74,7 @@ function PermissionTree() {
                         {!readOnly && (
                           <Switch
                             checked={count === perms.length}
-                            onChange={(on) => field.onChange(selectModule(selected, m.id, on))}
+                            onChange={(on) => field.onChange(selectModule(permissions, selected, m.id, on))}
                             label={<span className="text-xs">Select all</span>}
                           />
                         )}
@@ -84,6 +91,11 @@ function PermissionTree() {
       }}
     />
   );
+}
+
+function PermissionCount({ ids }: { ids: number[] }) {
+  const total = usePermissionCatalog().data?.permissions.length;
+  return <>{total === undefined ? ids.length : `${ids.length} / ${total}`}</>;
 }
 
 export function RolesStep() {
@@ -109,7 +121,7 @@ export function RolesStep() {
         {
           key: 'perms',
           header: 'Permissions',
-          render: (r) => `${r.data.permissionIds.length} / ${PERMISSIONS.length}`,
+          render: (r) => <PermissionCount ids={r.data.permissionIds} />,
         },
       ]}
       renderForm={({ recordId: _r, ...p }) => (

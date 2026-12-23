@@ -6,6 +6,9 @@ const { login } = await import('./auth');
 const { getCities, getCountries, getStates } = await import('./geo');
 const { isUnauthorized } = await import('./ot360');
 const { getTimeZones } = await import('./timezones');
+const { getPermissionCatalog, getProfileQuestionOptionLimits, getSkillQuizOptionLimits, getWeightedTiers } =
+  await import('./catalogs');
+const { tokenTenantId } = await import('./auth');
 
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
@@ -74,6 +77,85 @@ describe('OneTeam360 API', () => {
     const [url, init] = fetchMock.mock.calls[0] as [URL, RequestInit];
     expect(url.toString()).toBe('https://api.example.test/api/v1/payment/time-zone');
     expect(new Headers(init.headers).get('Authorization')).toBe('Bearer jwt');
+  });
+
+  it('maps the master catalogs', async () => {
+    reply({ status: 'success', message: 'ok', data: [{ weighted_tier_id: 3, name: 'Important' }] });
+    await expect(getWeightedTiers('jwt')).resolves.toEqual([{ id: 3, name: 'Important' }]);
+    expect((fetchMock.mock.calls[0] as [URL])[0].toString()).toBe(
+      'https://api.example.test/api/v1/master/weighted-tier',
+    );
+
+    reply({
+      status: 'success',
+      message: 'ok',
+      data: [
+        {
+          module_id: 1,
+          module: 'Directory',
+          code: 'Employee_List',
+          sequence: 1,
+          permissions: [
+            {
+              permission_id: 1,
+              permission_module_id: 1,
+              parent_permission_id: 0,
+              name: 'View',
+              code: 'V',
+              description: null,
+              sequence: 1,
+            },
+            {
+              permission_id: 3,
+              permission_module_id: 1,
+              parent_permission_id: 1,
+              name: 'Add',
+              code: 'A',
+              description: 'd',
+              sequence: 2,
+            },
+          ],
+        },
+      ],
+    });
+    const catalog = await getPermissionCatalog('jwt');
+    expect(catalog.modules).toEqual([{ id: 1, name: 'Directory', code: 'Employee_List', sequence: 1 }]);
+    expect(catalog.permissions.map((p) => [p.id, p.moduleId, p.parentId, p.description])).toEqual([
+      [1, 1, 0, ''],
+      [3, 1, 1, 'd'],
+    ]);
+  });
+
+  it('reads option limits whether the value is a string or a number', async () => {
+    reply({
+      status: 'success',
+      message: 'ok',
+      data: [
+        { code: 'dynamic_question_option_max', value: '6' },
+        { code: 'dynamic_question_option_min', value: '2' },
+      ],
+    });
+    await expect(getProfileQuestionOptionLimits('jwt')).resolves.toEqual({ min: 2, max: 6 });
+    reply({
+      status: 'success',
+      message: 'ok',
+      data: [
+        { code: 'skill_question_option_min', value: 2 },
+        { code: 'skill_question_option_max', value: 4 },
+      ],
+    });
+    await expect(getSkillQuizOptionLimits('jwt')).resolves.toEqual({ min: 2, max: 4 });
+    reply({ status: 'success', message: 'ok', data: [{ code: 'skill_question_option_min', value: 2 }] });
+    await expect(getSkillQuizOptionLimits('jwt')).rejects.toThrow(
+      'Missing skill_question_option_max setting.',
+    );
+  });
+
+  it('reads the tenant id from the session token', () => {
+    const payload = btoa(JSON.stringify({ id: 7, tenantId: 42 })).replace(/=+$/, '');
+    expect(tokenTenantId(`h.${payload}.s`)).toBe(42);
+    expect(tokenTenantId('not-a-jwt')).toBeUndefined();
+    expect(tokenTenantId(undefined)).toBeUndefined();
   });
 
   it('flags a 401 as unauthorized', async () => {

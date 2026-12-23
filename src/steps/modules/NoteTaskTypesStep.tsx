@@ -1,8 +1,13 @@
 import { EntityForm, FormGrid } from '@/components/form/EntityForm';
-import { SelectField, SwitchField, TextField } from '@/components/form/fields';
+import { SwitchField, TextField } from '@/components/form/fields';
 import { Badge } from '@/components/ui';
 import { noteTypeSchema, taskTypeSchema } from '@/domain/schemas';
-import { IMPACT_MULTIPLIERS, WEIGHTED_TIERS } from '@/domain/seed/static';
+import {
+  ImpactMultiplierField,
+  ImpactMultiplierName,
+  WeightedTierField,
+  WeightedTierName,
+} from '@/components/form/catalogFields';
 import type { NoteTypeData, Rec, TaskTypeData } from '@/domain/types';
 import { EntitySection, uniqueName } from '../EntitySection';
 
@@ -31,12 +36,12 @@ export function NoteTaskTypesStep() {
           {
             key: 't',
             header: 'Importance',
-            render: (r) => WEIGHTED_TIERS.find((t) => t.id === r.data.weightedTierId)?.name,
+            render: (r) => <WeightedTierName id={r.data.weightedTierId} />,
           },
           {
             key: 'm',
             header: 'Impact',
-            render: (r) => IMPACT_MULTIPLIERS.find((m) => m.id === r.data.impactMultiplierId)?.name,
+            render: (r) => <ImpactMultiplierName id={r.data.impactMultiplierId} />,
           },
           {
             key: 'f',
@@ -56,20 +61,8 @@ export function NoteTaskTypesStep() {
             <FormGrid>
               <TextField name="name" label="Name" required maxLength={25} />
               <TextField name="description" label="Internal description" required maxLength={155} />
-              <SelectField
-                name="weightedTierId"
-                label="Level of importance"
-                required
-                numeric
-                options={WEIGHTED_TIERS.map((t) => ({ value: t.id, label: `${t.name} (${t.score})` }))}
-              />
-              <SelectField
-                name="impactMultiplierId"
-                label="Note impact multiplier"
-                required
-                numeric
-                options={IMPACT_MULTIPLIERS.map((m) => ({ value: m.id, label: `${m.name} (${m.value})` }))}
-              />
+              <WeightedTierField name="weightedTierId" label="Level of importance" required />
+              <ImpactMultiplierField name="impactMultiplierId" label="Note impact multiplier" required />
             </FormGrid>
             <FormGrid>
               <SwitchField name="sendNotification" label="Notify team member by email" />

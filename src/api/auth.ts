@@ -32,3 +32,19 @@ export async function login(email: string, password: string): Promise<Session> {
     },
   };
 }
+
+/**
+ * `tenantId` claim of the session JWT, or undefined if the token can't be read. Only used to keep
+ * per-account caches apart; the backend still verifies the token.
+ */
+export function tokenTenantId(token: string | undefined): number | undefined {
+  const payload = token?.split('.')[1];
+  if (!payload) return undefined;
+  try {
+    const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+    const id = Number((JSON.parse(json) as { tenantId?: unknown }).tenantId);
+    return Number.isFinite(id) ? id : undefined;
+  } catch {
+    return undefined;
+  }
+}

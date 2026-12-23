@@ -23,14 +23,23 @@ describe('stricter-of-both validation', () => {
     expect(locationSchema.safeParse({ ...loc, description: 'x' }).success).toBe(false);
   });
 
-  it('profile question multiple choice needs 2–6 options', () => {
+  it('profile question multiple choice follows the loaded option limits', () => {
+    const schema = profileQuestionSchema({ min: 2, max: 6 });
     const q = { question: 'Shirt size', required: false, answerFormat: 'multiple_choice', options: ['S'] };
-    expect(profileQuestionSchema.safeParse(q).success).toBe(false);
-    expect(profileQuestionSchema.safeParse({ ...q, options: ['Small', 'Large'] }).success).toBe(true);
-    expect(profileQuestionSchema.safeParse({ ...q, answerFormat: 'text', options: [] }).success).toBe(true);
+    expect(schema.safeParse(q).success).toBe(false);
+    expect(schema.safeParse({ ...q, options: ['Small', 'Large'] }).success).toBe(true);
+    expect(schema.safeParse({ ...q, answerFormat: 'text', options: [] }).success).toBe(true);
+    // Limits not loaded yet: multiple choice can't be saved, free text can.
+    expect(profileQuestionSchema(undefined).safeParse({ ...q, options: ['Small', 'Large'] }).success).toBe(
+      false,
+    );
+    expect(
+      profileQuestionSchema(undefined).safeParse({ ...q, answerFormat: 'text', options: [] }).success,
+    ).toBe(true);
   });
 
-  it('quiz question needs 2–4 options and a valid correct answer', () => {
+  it('quiz question follows the loaded option limits and needs a valid correct answer', () => {
+    const schema = quizQuestionSchema({ min: 2, max: 4 });
     const q = {
       id: '1',
       question: 'Why?',
@@ -39,11 +48,9 @@ describe('stricter-of-both validation', () => {
       correctAnswer: 1,
       description: '',
     };
-    expect(quizQuestionSchema.safeParse(q).success).toBe(true);
-    expect(quizQuestionSchema.safeParse({ ...q, correctAnswer: 2 }).success).toBe(false);
-    expect(quizQuestionSchema.safeParse({ ...q, options: ['a1', 'b2', 'c3', 'd4', 'e5'] }).success).toBe(
-      false,
-    );
+    expect(schema.safeParse(q).success).toBe(true);
+    expect(schema.safeParse({ ...q, correctAnswer: 2 }).success).toBe(false);
+    expect(schema.safeParse({ ...q, options: ['a1', 'b2', 'c3', 'd4', 'e5'] }).success).toBe(false);
   });
 
   it('report needs at least one question and choice questions need options', () => {

@@ -3,13 +3,9 @@ import { EntityForm, FormGrid, FormSection } from '@/components/form/EntityForm'
 import { MultiSelectField, NumberField, SelectField, SwitchField, TimeField } from '@/components/form/fields';
 import { Badge, Card, CardHeader } from '@/components/ui';
 import { configSchema } from '@/domain/schemas';
-import {
-  DATE_FORMATS,
-  EXTRA_POINT_THRESHOLDS,
-  PENDING_INTERACTION_PERIODS,
-  WEEKDAYS,
-} from '@/domain/seed/static';
-import { useTimeZones } from '@/store/catalogs';
+import { DATE_FORMATS, EXTRA_POINT_THRESHOLDS, WEEKDAYS } from '@/domain/seed/static';
+import { PendingInteractionPeriodField } from '@/components/form/catalogFields';
+import { catalogHint, useTimeZones } from '@/store/catalogs';
 import { useRoleOptions } from '@/store/hooks';
 import { useOnboarding } from '@/store/onboarding';
 import { toast } from '@/store/toast';
@@ -146,7 +142,7 @@ export function ConfigurationsStep() {
                       options={timeZoneOptions}
                       placeholder={timeZones.loading ? 'Loading…' : undefined}
                       disabled={!timeZoneOptions.length}
-                      hint={timeZones.error ? `Couldn't load the list: ${timeZones.error}` : undefined}
+                      hint={catalogHint(timeZones)}
                     />
                     <SelectField
                       name="date_format"
@@ -272,15 +268,10 @@ export function ConfigurationsStep() {
 
                 <FormSection title="Interactions & check-in">
                   <FormGrid cols={3}>
-                    <SelectField
+                    <PendingInteractionPeriodField
                       name="pending_interaction_period_days"
                       label="Pending interaction period"
                       required
-                      numeric
-                      options={PENDING_INTERACTION_PERIODS.map((d) => ({
-                        value: d,
-                        label: `${d} day${d > 1 ? 's' : ''}`,
-                      }))}
                     />
                     <TimeField name="cron_checkin" label="Check-in duration" required />
                   </FormGrid>
