@@ -23,16 +23,11 @@ export const SEED_TASK_TYPES = [
   { id: 3, name: 'Skill Review', description: 'Skill Review' },
 ];
 
-/** time_zone table (Payment service). */
-export const TIME_ZONES = [
-  { value: 'UTC', label: 'Universal Time (UTC)' },
-  { value: 'America/Los_Angeles', label: 'Pacific Standard Time (UTC-8)' },
-  { value: 'America/New_York', label: 'Eastern Standard Time (UTC-5)' },
-  { value: 'America/Chicago', label: 'Central Standard Time (UTC-6)' },
-  { value: 'America/Denver', label: 'Mountain Standard Time (UTC-7)' },
-  { value: 'America/Anchorage', label: 'Alaska Standard Time (UTC-9)' },
-  { value: 'Pacific/Honolulu', label: 'Hawaii-Aleutian Standard Time (UTC-10)' },
-];
+/**
+ * `name` of time_zone id 1 (displayed as "Universal Time (UTC)"). The list itself is loaded from
+ * `v1/payment/time-zone`; this is only the default account value.
+ */
+export const DEFAULT_TIME_ZONE = 'UTC – 08:00 Pacific Time';
 
 /** admin_settings */
 export const ADMIN_SETTINGS = {
@@ -58,11 +53,10 @@ export const PENDING_INTERACTION_PERIODS = [1, 3, 7, 14, 30];
 
 /**
  * account_configuration_detail defaults created by CustomerController.add (Payment service).
- * `time_zone` default in code is 'UTC – 08:00 Pacific Time', which is the name of time_zone id 1
- * (displayed as Universal Time). We store the id-1 value directly.
+ * `time_zone` holds the time zone's `name`, as OneTeam360 stores it.
  */
 export const DEFAULT_ACCOUNT_CONFIG: Record<string, string> = {
-  time_zone: 'UTC',
+  time_zone: DEFAULT_TIME_ZONE,
   date_time_format: 'MM/DD/YYYY HH:mm A',
   date_format: 'MM/DD/YYYY',
   training_master_photos_count: '10',

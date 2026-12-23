@@ -35,7 +35,7 @@ describe('onboarding store', () => {
     expect(s().records.levels).toHaveLength(10);
     expect(s().records.noteTypes).toHaveLength(5);
     expect(s().records.taskTypes).toHaveLength(3);
-    expect(s().config.time_zone).toBe('UTC');
+    expect(s().config.time_zone).toBe('UTC – 08:00 Pacific Time');
   });
 
   it('onboarding records can be updated; seeded records are read-only', () => {

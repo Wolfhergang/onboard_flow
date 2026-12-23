@@ -3,7 +3,7 @@ import { EntityForm, FormGrid } from '@/components/form/EntityForm';
 import { SearchSelectField, SelectField, TextField } from '@/components/form/fields';
 import { locationSchema } from '@/domain/schemas';
 import type { LocationData } from '@/domain/types';
-import { useCities, useCountries, useStates, type GeoList } from '@/store/geo';
+import { useCities, useCountries, useStates, type GeoList } from '@/store/catalogs';
 import { useLocationOptions } from '@/store/hooks';
 import { EntitySection, uniqueName } from '../EntitySection';
 

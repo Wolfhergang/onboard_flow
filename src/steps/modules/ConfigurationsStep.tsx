@@ -7,9 +7,9 @@ import {
   DATE_FORMATS,
   EXTRA_POINT_THRESHOLDS,
   PENDING_INTERACTION_PERIODS,
-  TIME_ZONES,
   WEEKDAYS,
 } from '@/domain/seed/static';
+import { useTimeZones } from '@/store/catalogs';
 import { useRoleOptions } from '@/store/hooks';
 import { useOnboarding } from '@/store/onboarding';
 import { toast } from '@/store/toast';
@@ -99,6 +99,8 @@ export function ConfigurationsStep() {
   const updatedBy = useOnboarding((s) => s.configUpdatedBy);
   const { saveConfig } = useOnboarding.getState();
   const roleOptions = useRoleOptions();
+  const timeZones = useTimeZones();
+  const timeZoneOptions = timeZones.items.map((z) => ({ value: z.name, label: z.label }));
   const [formKey, setFormKey] = useState(0);
 
   /** Remount the form so it reloads the saved configuration. */
@@ -137,7 +139,15 @@ export function ConfigurationsStep() {
               <div className="flex flex-col gap-8">
                 <FormSection title="Time zone">
                   <FormGrid cols={3}>
-                    <SelectField name="time_zone" label="Time zone" required options={TIME_ZONES} />
+                    <SelectField
+                      name="time_zone"
+                      label="Time zone"
+                      required
+                      options={timeZoneOptions}
+                      placeholder={timeZones.loading ? 'Loading…' : undefined}
+                      disabled={!timeZoneOptions.length}
+                      hint={timeZones.error ? `Couldn't load the list: ${timeZones.error}` : undefined}
+                    />
                     <SelectField
                       name="date_format"
                       label="Date format"

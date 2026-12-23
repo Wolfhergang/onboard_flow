@@ -5,6 +5,7 @@ vi.stubEnv('VITE_OT360_API_URL', 'https://api.example.test/api');
 const { login } = await import('./auth');
 const { getCities, getCountries, getStates } = await import('./geo');
 const { isUnauthorized } = await import('./ot360');
+const { getTimeZones } = await import('./timezones');
 
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
@@ -59,6 +60,20 @@ describe('OneTeam360 API', () => {
       'https://api.example.test/api/v1/master/city/9',
     ]);
     expect((calls[0][1].headers as Record<string, string>).Authorization).toBe('Bearer t');
+  });
+
+  it('fetches the time zone catalog and keeps the name as the value', async () => {
+    reply({
+      status: 'success',
+      message: 'ok',
+      data: [{ time_zone_id: 1, name: 'UTC – 08:00 Pacific Time', display_name: 'Universal Time (UTC)' }],
+    });
+    await expect(getTimeZones('jwt')).resolves.toEqual([
+      { id: 1, name: 'UTC – 08:00 Pacific Time', label: 'Universal Time (UTC)' },
+    ]);
+    const [url, init] = fetchMock.mock.calls[0] as [URL, RequestInit];
+    expect(url.toString()).toBe('https://api.example.test/api/v1/payment/time-zone');
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer jwt');
   });
 
   it('flags a 401 as unauthorized', async () => {

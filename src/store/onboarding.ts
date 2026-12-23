@@ -13,6 +13,7 @@ import {
   randomPlatformId,
   type OnboardingData,
 } from '@/domain/state';
+import { DEFAULT_TIME_ZONE } from '@/domain/seed/static';
 import type { EntityDataMap, EntityKey, StepId } from '@/domain/types';
 
 export type Result = { ok: true } | { ok: false; error: string };
@@ -173,7 +174,7 @@ export const useOnboarding = create<OnboardingStore>()(
     }),
     {
       name: 'ot360-onboarder',
-      version: 10,
+      version: 11,
       migrate: (persisted, version) => {
         const s = persisted as OnboardingData;
         // v3: the Team members step (and its employee records) moved to the app.
@@ -231,6 +232,11 @@ export const useOnboarding = create<OnboardingStore>()(
             cleared = true;
           }
           if (cleared && s.stepState.locations?.completedAt) s.stepState.locations = {};
+        }
+        // v11: time zones come from v1/payment/time-zone, whose id-1 value is
+        // 'UTC – 08:00 Pacific Time', not the 'UTC' the local list used.
+        if (version < 11 && s.config?.time_zone === 'UTC') {
+          s.config = { ...s.config, time_zone: DEFAULT_TIME_ZONE };
         }
         return s;
       },

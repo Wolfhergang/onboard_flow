@@ -7,7 +7,9 @@ SPA that onboards a new OneTeam360 tenant. The admin picks the features the comp
 **Login and catalogs** use the same endpoints as the OT360 app, on the API set in `VITE_OT360_API_URL` (`src/api/ot360.ts`). It is required: set it in `.env.local` (git-ignored; see `.env.example`), or as a Render environment variable for deploys:
 
 - `POST v1/authentication/login` with `{ email, password }` (`src/api/auth.ts`). The returned token is kept in the store and sent as `Authorization: Bearer`. The signed-in user becomes the onboarding admin (name, email, and `user_id` as the platform id).
-- `GET v1/master/country`, `v1/master/state/:countryId`, `v1/master/city/:stateId` (`src/api/geo.ts`) feed the location form's country, state and city selects. Lists are cached per page load (`src/store/geo.ts`).
+- `GET v1/master/country`, `v1/master/state/:countryId`, `v1/master/city/:stateId` (`src/api/geo.ts`) feed the location form's country, state and city selects.
+- `GET v1/payment/time-zone` (`src/api/timezones.ts`) feeds the Configurations step's time zone select. The saved value is the time zone's `name`, as in OT360.
+- Catalogs are loaded with React Query (`src/store/catalogs.ts`). They stay fresh for 24 hours and are kept in localStorage (`ot360-onboarder-catalogs`) for 7 days, so reloads don't refetch them (`src/lib/queryClient.ts`). Changing `VITE_OT360_API_URL` discards the cache.
 - A 401 from a catalog signs the admin out.
 - CORS: the platform API only allows its own origins. The dev server runs on `localhost:8081` (an allowed origin, the OT360 app's dev port), so stop the OT360 app's dev server first. A deployed onboarder's origin has to be added to the API's CORS allowlist.
 

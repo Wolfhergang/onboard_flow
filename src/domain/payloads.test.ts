@@ -43,7 +43,11 @@ describe('payloads', () => {
 
   it('configuration sends the code→value map with time_format', () => {
     const [req] = buildStepRequests(createInitialData(), 'configurations');
-    expect(req.body).toMatchObject({ time_zone: 'UTC', date_format: 'MM/DD/YYYY', time_format: 'HH:mm A' });
+    expect(req.body).toMatchObject({
+      time_zone: 'UTC – 08:00 Pacific Time',
+      date_format: 'MM/DD/YYYY',
+      time_format: 'HH:mm A',
+    });
   });
 
   it('upsert payload holds every onboarding step by default, or only the steps asked for', () => {
